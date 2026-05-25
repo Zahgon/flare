@@ -121,11 +121,7 @@ class SGP_Calculator(Calculator):
             stds_full[:, 0] = stds / np.abs(self.gp_model.hyps[0])
             self.results["stds"] = stds_full
 
-    def get_uncertainties(self, atoms):
-        return self.get_property("stds", atoms)
 
-    def calculation_required(self, atoms, quantities):
-        return True
 
     def __deepcopy__(self, memo):
         cls = self.__class__

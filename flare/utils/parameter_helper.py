@@ -346,12 +346,7 @@ class ParameterHelper:
         The value in the constraints can be either a single bool, which apply
         to all parameters, or list of bools that apply to each parameter.
         """
-
-        for name in parameter_dict:
-            self.set_parameters(name, parameter_dict[name], constraints.get(name, True))
-        for name in constraints:
-            if name not in parameter_dict:
-                self.set_constraints(name, constraints[name])
+        pass
 
     def list_groups(self, group_type, definition_list):
         """define groups in batches.
@@ -386,41 +381,7 @@ class ParameterHelper:
         group_type, and not after any ParameterHelper.define_group() calls.
 
         """
-
-        if group_type == "specie":
-            if len(self.all_group_names["specie"]) > 0:
-                raise RuntimeError(
-                    "this function has to be run before any define_group"
-                )
-            if isinstance(definition_list, list):
-                for ele in definition_list:
-                    if isinstance(ele, list):
-                        self.define_group("specie", ele, ele)
-                    else:
-                        self.define_group("specie", ele, [ele])
-            elif isinstance(definition_list, dict):
-                for ele in definition_list:
-                    self.define_group("specie", ele, definition_list[ele])
-            else:
-                raise RuntimeError("type unknown")
-        else:
-            if self.n["specie"] == 0:
-                raise RuntimeError(
-                    "this function has to be run before any define_group"
-                )
-            if isinstance(definition_list, list):
-                ngroup = len(definition_list)
-                for idg in range(ngroup):
-                    self.define_group(
-                        group_type, f"{group_type}{idg}", definition_list[idg]
-                    )
-            elif isinstance(definition_list, dict):
-                for name in definition_list:
-                    if isinstance(definition_list[name][0], list):
-                        for ele in definition_list[name]:
-                            self.define_group(group_type, name, ele)
-                    else:
-                        self.define_group(group_type, name, definition_list[name])
+        pass
 
     def all_separate_groups(self, group_type):
         """Separate all possible types of twobodys, threebodys, manybody.
@@ -430,35 +391,7 @@ class ParameterHelper:
             group_type (str): "specie", "twobody", "threebody", "cut3b", "manybody"
 
         """
-        nspec = len(self.all_group_names["specie"])
-        if nspec < 1:
-            raise RuntimeError("the specie group has to be defined in advance")
-        if group_type in self.all_group_types:
-            # TO DO: the two blocks below can be replace by some upper triangle operation
-
-            # generate all possible combination of group
-            ele_grid = self.all_group_names["specie"]
-            grid = np.meshgrid(*[ele_grid] * ParameterHelper.ndim[group_type])
-            grid = np.array(grid).T.reshape(-1, ParameterHelper.ndim[group_type])
-
-            # remove the redundant groups
-            allgroup = []
-            for group in grid:
-                exist = False
-                set_list_group = set(list(group))
-                for prev_group in allgroup:
-                    if set(prev_group) == set_list_group:
-                        exist = True
-                if not exist:
-                    allgroup += [list(group)]
-
-            # define the group
-            tid = 0
-            for group in allgroup:
-                self.define_group(group_type, f"{group_type}{tid}", group)
-                tid += 1
-        else:
-            self.logger.info(f"{group_type} will be ignored")
+        pass
 
     def fill_in_parameters(self, group_type, random=False, ones=False, universal=False):
         """Separate all possible types of twobodys, threebodys, manybody.
@@ -471,21 +404,7 @@ class ParameterHelper:
             definition_list (list, dict): list of elements
 
         """
-        nspec = len(self.all_group_names["specie"])
-        if nspec < 1:
-            raise RuntimeError("the specie group has to be defined in advance")
-        if random:
-            for group_name in self.all_group_names[group_type]:
-                self.set_parameters(group_name, parameters=nprandom(2))
-        elif ones:
-            for group_name in self.all_group_names[group_type]:
-                self.set_parameters(group_name, parameters=np.ones(2))
-        elif universal:
-            for group_name in self.all_group_names[group_type]:
-                self.set_parameters(
-                    group_name,
-                    parameters=[self.universal["sigma"], self.universal["lengthscale"]],
-                )
+        pass
 
     def define_group(
         self, group_type, name, element_list, parameters=None, atomic_str=False
@@ -675,36 +594,7 @@ class ParameterHelper:
         Return:
             name (str):
         """
-
-        # remember the later command override the earlier ones
-        if group_type == "specie":
-            if not isinstance(element_list, str):
-                self.logger.debug("for element, it has to be a string")
-                return None
-            name = None
-            for igroup in range(self.n["specie"]):
-                gname = self.all_group_names[group_type][igroup]
-                allspec = self.groups[group_type][igroup]
-                if element_list in allspec:
-                    name = gname
-            if name is None:
-                self.logger.debug("cannot find the group")
-            return name
-        else:
-            if "*" in element_list:
-                self.logger.debug("* cannot be used for find")
-                return None
-            gid = []
-            for ele_name in element_list:
-                gid += [self.all_group_names["specie"].index(ele_name)]
-            name = None
-            for igroup in range(self.n[group_type]):
-                gname = self.all_group_names[group_type][igroup]
-                for ele in self.groups[group_type][igroup]:
-                    if set(gid) == set(ele):
-                        name = gname
-            self.logger.debug(f"find the group {name}")
-            return name
+        pass
 
     def set_parameters(self, name, parameters, opt=True):
         """Set the parameters for certain group

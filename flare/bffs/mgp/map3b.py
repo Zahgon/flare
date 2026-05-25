@@ -26,16 +26,7 @@ class Map3body(MapXbody):
         """
         build a bond structure, used in grid generating
         """
-
-        # 2 body (2 atoms (1 bond) config)
-        self.spc = []
-        N_spc = len(species_list)
-        self.num_lmp_maps = N_spc**3
-        for spc1 in species_list:
-            for spc2 in species_list:
-                for spc3 in species_list:
-                    species = [spc1, spc2, spc3]
-                    self.spc.append(species)
+        pass
 
     def get_arrays(self, atom_env):
 
@@ -116,24 +107,6 @@ class SingleMap3body(SingleMapXbody):
     def grid_cutoff(self, triplets, r_cut, coords, derivative, cutoff_func):
         return bonds_cutoff(triplets, r_cut, coords, derivative, cutoff_func)
 
-    def get_grid_kernel(self, kern_type, data, kernel_info, *grid_arrays):
-        c2 = self.species[0]
-        etypes2 = np.array(self.species[1:])
-
-        _, cutoffs, hyps, hyps_mask = kernel_info
-        hyps, r_cut = get_hyps_for_kern(hyps, cutoffs, hyps_mask, c2, etypes2)
-        return grid_kernel(
-            data,
-            self.bodies,
-            kern_type,
-            get_bonds_for_kern,
-            bonds_cutoff,
-            c2,
-            etypes2,
-            hyps,
-            r_cut,
-            *grid_arrays,
-        )
 
     def get_self_kernel(self, kernel_info, *grid_arrays):
         c2 = self.species[0]
@@ -290,92 +263,5 @@ def get_permutations(c1, etypes1, c2, etypes2):
     return perms
 
 
-def get_bonds_for_kern(env, c2, etypes2):
-    return get_triplets_for_kern_jit(
-        env.bond_array_3,
-        env.ctype,
-        env.etypes,
-        env.cross_bond_inds,
-        env.cross_bond_dists,
-        env.triplet_counts,
-        c2,
-        etypes2,
-    )
 
 
-@njit
-def get_triplets_for_kern_jit(
-    bond_array_1,
-    c1,
-    etypes1,
-    cross_bond_inds_1,
-    cross_bond_dists_1,
-    triplets_1,
-    c2,
-    etypes2,
-):
-
-    # triplet_list = np.empty((0, 6), dtype=np.float64)
-    triplet_list = []
-
-    ej1 = etypes2[0]
-    ej2 = etypes2[1]
-
-    all_spec = [c2, ej1, ej2]
-    if c1 in all_spec:
-        c1_ind = all_spec.index(c1)
-        ind_list = [0, 1, 2]
-        ind_list.remove(c1_ind)
-        all_spec.remove(c1)
-
-        for m in range(bond_array_1.shape[0]):
-            two_inds = [ind_list[0], ind_list[1]]
-
-            ri1 = bond_array_1[m, 0]
-            ci1 = bond_array_1[m, 1:]
-            ei1 = etypes1[m]
-
-            two_spec = [all_spec[0], all_spec[1]]
-            if ei1 in two_spec:
-
-                ei1_ind = ind_list[0] if ei1 == two_spec[0] else ind_list[1]
-                two_spec.remove(ei1)
-                two_inds.remove(ei1_ind)
-                one_spec = two_spec[0]
-                ei2_ind = two_inds[0]
-
-                for n in range(triplets_1[m]):
-                    ind1 = cross_bond_inds_1[m, m + n + 1]
-                    ei2 = etypes1[ind1]
-                    if ei2 == one_spec:
-
-                        ri2 = bond_array_1[ind1, 0]
-                        ci2 = bond_array_1[ind1, 1:]
-
-                        ri3 = cross_bond_dists_1[m, m + n + 1]
-                        ci3 = np.zeros(3)
-
-                        perms = get_permutations(c1, np.array([ei1, ei2]), c2, etypes2)
-
-                        tri = np.array([ri1, ri2, ri3])
-                        crd1 = np.array([ci1[0], ci2[0], ci3[0]])
-                        crd2 = np.array([ci1[1], ci2[1], ci3[1]])
-                        crd3 = np.array([ci1[2], ci2[2], ci3[2]])
-
-                        # append permutations
-                        nperm = len(perms)
-                        for iperm in range(nperm):
-                            perm = perms[iperm]
-                            tricrd = np.take(tri, perm)
-                            crd1_p = np.take(crd1, perm)
-                            crd2_p = np.take(crd2, perm)
-                            crd3_p = np.take(crd3, perm)
-                            crd_p = np.vstack((crd1_p, crd2_p, crd3_p))
-                            tricrd = np.hstack(
-                                (tricrd, crd_p[:, 0], crd_p[:, 1], crd_p[:, 2])
-                            )
-                            triplet_list.append(tricrd)
-                            # tricrd = np.expand_dims(tricrd, axis=0)
-                            # triplet_list = np.vstack((triplet_list, tricrd))
-
-    return triplet_list

@@ -154,114 +154,7 @@ class AtomicEnvironment:
 
         self.compute_env()
 
-    def setup_mask(self, cutoffs_mask):
 
-        self.cutoffs_mask = deepcopy(cutoffs_mask)
-        self.cutoffs = cutoffs_mask["cutoffs"]
-
-        for kernel in AtomicEnvironment.all_kernel_types:
-            ndim = AtomicEnvironment.ndim[kernel]
-            if kernel in self.cutoffs:
-                setattr(self, kernel + "_cutoff", self.cutoffs[kernel])
-
-        if self.twobody_cutoff == 0:
-            self.twobody_cutoff = np.max([self.threebody_cutoff, self.manybody_cutoff])
-
-            self.cutoffs["twobody"] = self.twobody_cutoff
-
-        self.nspecie = cutoffs_mask.get("nspecie", 1)
-        if "species_mask" in cutoffs_mask:
-            self.species_mask = np.array(cutoffs_mask["species_mask"], dtype=int)
-
-        for kernel in AtomicEnvironment.all_kernel_types:
-            ndim = AtomicEnvironment.ndim[kernel]
-            if kernel in self.cutoffs:
-                setattr(self, kernel + "_cutoff", self.cutoffs[kernel])
-                setattr(self, "n" + kernel, 1)
-                if kernel != "threebody":
-                    name_list = [
-                        kernel + "_cutoff_list",
-                        "n" + kernel,
-                        kernel + "_mask",
-                    ]
-                    for name in name_list:
-                        if name in cutoffs_mask:
-                            setattr(self, name, cutoffs_mask[name])
-                else:
-                    self.ncut3b = cutoffs_mask.get("ncut3b", 1)
-                    self.cut3b_mask = cutoffs_mask.get("cut3b_mask", None)
-                    if "threebody_cutoff_list" in cutoffs_mask:
-                        self.threebody_cutoff_list = np.array(
-                            cutoffs_mask["threebody_cutoff_list"], dtype=np.float64
-                        )
-
-    def compute_env(self):
-
-        # get 2-body arrays
-        if self.ntwobody >= 1:
-            bond_array_2, bond_positions_2, etypes, bond_inds = get_2_body_arrays(
-                self.positions,
-                self.atom,
-                self.cell,
-                self.twobody_cutoff,
-                self.twobody_cutoff_list,
-                self.species,
-                self.sweep_array,
-                self.nspecie,
-                self.species_mask,
-                self.twobody_mask,
-            )
-
-            self.bond_array_2 = bond_array_2
-            self.etypes = etypes
-            self.bond_inds = bond_inds
-
-        # if 2 cutoffs are given, create 3-body arrays
-        if self.ncut3b > 0:
-            (
-                bond_array_3,
-                cross_bond_inds,
-                cross_bond_dists,
-                triplet_counts,
-            ) = get_3_body_arrays(
-                bond_array_2,
-                bond_positions_2,
-                self.species[self.atom],
-                etypes,
-                self.threebody_cutoff,
-                self.threebody_cutoff_list,
-                self.nspecie,
-                self.species_mask,
-                self.cut3b_mask,
-            )
-
-            self.bond_array_3 = bond_array_3
-            self.cross_bond_inds = cross_bond_inds
-            self.cross_bond_dists = cross_bond_dists
-            self.triplet_counts = triplet_counts
-
-        # if 3 cutoffs are given, create many-body arrays
-        if self.nmanybody > 0:
-            (
-                self.q_array,
-                self.q_neigh_array,
-                self.q_grads,
-                self.q_neigh_grads,
-                self.unique_species,
-                self.etypes_mb,
-            ) = get_m2_body_arrays(
-                self.positions,
-                self.atom,
-                self.cell,
-                self.manybody_cutoff,
-                self.manybody_cutoff_list,
-                self.species,
-                self.sweep_array,
-                self.nspecie,
-                self.species_mask,
-                self.manybody_mask,
-                cf.quadratic_cutoff,
-            )
 
     def as_str(self) -> str:
         """
@@ -270,7 +163,7 @@ class AtomicEnvironment:
         :return: output of as_dict method cast as string
         :rtype: str
         """
-        return dumps(self.as_dict(), cls=NumpyEncoder)
+        pass
 
     def as_dict(self, include_structure: bool = False):
         """
@@ -370,6 +263,3 @@ class AtomicEnvironment:
         types = sorted({int(t) for t in self.etypes})
         return f"Atomic Env. of Type {atom_type} surrounded by {n_neighbors} atoms of Types {types}"
 
-    @property
-    def force(self) -> "np.ndarray":
-        return self.structure.forces[self.atom]

@@ -71,25 +71,13 @@ def predict_on_atom_en(
 
 def predict_on_atom_en_std(param):
     """Predict local energy and predictive std of a chemical environment."""
-
-    structure, atom, gp = param
-    chemenv = AtomicEnvironment(structure, atom, gp.cutoffs, cutoffs_mask=gp.hyps_mask)
-
-    # predict local energy
-    loc_en, loc_en_var = gp.predict_local_energy_and_var(chemenv)
-    loc_en_std = np.sqrt(np.abs(loc_en_var))
-
-    return loc_en, loc_en_std
+    pass
 
 
 def predict_on_atom_efs(param):
     """Predict the local energy, forces, and partial stresses and predictive
     variances of a chemical environment."""
-
-    structure, atom, gp = param
-    chemenv = AtomicEnvironment(structure, atom, gp.cutoffs)
-
-    return gp.predict_efs(chemenv)
+    pass
 
 
 def predict_on_structure(

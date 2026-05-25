@@ -70,8 +70,6 @@ class FLARE_Calculator(Calculator):
         self.par = par
         self.results = {}
 
-    def get_uncertainties(self, atoms):
-        return self.get_property("stds", atoms)
 
     def calculate(self, atoms=None, properties=None, system_changes=all_changes):
         """
@@ -168,8 +166,6 @@ class FLARE_Calculator(Calculator):
                 self.results["stds"][n][0] = np.sqrt(np.absolute(v))
                 self.results["local_energies"][n] = e
 
-    def calculation_required(self, atoms, quantities):
-        return True
 
     def as_dict(self):
         outdict = {}

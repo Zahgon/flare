@@ -338,154 +338,10 @@ def two_plus_three_mc_en(
     return two_term + three_term
 
 
-def two_plus_three_se(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sig3 = hyps[2]
-    ls3 = hyps[3]
-    r_cut_2 = cutoffs[0]
-    r_cut_3 = cutoffs[1]
-
-    two_term = two_body_se_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        sig2,
-        ls2,
-        r_cut_2,
-        cutoff_func,
-    )
-
-    three_term = three_body_se_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        sig3,
-        ls3,
-        r_cut_3,
-        cutoff_func,
-    )
-
-    return two_term + three_term
 
 
-def two_plus_three_sf(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sig3 = hyps[2]
-    ls3 = hyps[3]
-    r_cut_2 = cutoffs[0]
-    r_cut_3 = cutoffs[1]
-
-    two_term = two_body_sf_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        sig2,
-        ls2,
-        r_cut_2,
-        cutoff_func,
-    )
-
-    three_term = three_body_sf_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        sig3,
-        ls3,
-        r_cut_3,
-        cutoff_func,
-    )
-
-    return two_term + three_term
 
 
-def two_plus_three_ss(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sig3 = hyps[2]
-    ls3 = hyps[3]
-    r_cut_2 = cutoffs[0]
-    r_cut_3 = cutoffs[1]
-
-    two_term = two_body_ss_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        sig2,
-        ls2,
-        r_cut_2,
-        cutoff_func,
-    )
-
-    three_term = three_body_ss_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        sig3,
-        ls3,
-        r_cut_3,
-        cutoff_func,
-    )
-
-    return two_term + three_term
 
 
 def two_plus_three_efs_energy(
@@ -588,38 +444,6 @@ def two_plus_three_efs_force(
     return two_e + three_e, two_f + three_f, two_s + three_s
 
 
-def two_plus_three_efs_self(
-    env1: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-):
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sig3 = hyps[2]
-    ls3 = hyps[3]
-    r_cut_2 = cutoffs[0]
-    r_cut_3 = cutoffs[1]
-
-    two_e, two_f, two_s = two_body_mc_simple.efs_self(
-        env1.bond_array_2, env1.ctype, env1.etypes, sig2, ls2, r_cut_2, cutoff_func
-    )
-
-    three_e, three_f, three_s = three_body_mc_simple.efs_self(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env1.cross_bond_inds,
-        env1.cross_bond_dists,
-        env1.triplet_counts,
-        sig3,
-        ls3,
-        r_cut_3,
-        cutoff_func,
-    )
-
-    return two_e + three_e, two_f + three_f, two_s + three_s
 
 
 # -----------------------------------------------------------------------------
@@ -652,49 +476,7 @@ def two_plus_many_body_mc(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sigm = hyps[2]
-    lsm = hyps[3]
-
-    r_cut_2 = cutoffs[0]
-
-    two_term = two_body_mc_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig2,
-        ls2,
-        r_cut_2,
-        cutoff_func,
-    )
-
-    many_term = many_body_mc_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        sigm,
-        lsm,
-    )
-
-    return two_term + many_term
+    pass
 
 
 def two_plus_many_body_mc_grad(
@@ -722,49 +504,7 @@ def two_plus_many_body_mc_grad(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sigm = hyps[2]
-    lsm = hyps[3]
-
-    r_cut_2 = cutoffs[0]
-
-    kern2, grad2 = two_body_mc_grad_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig2,
-        ls2,
-        r_cut_2,
-        cutoff_func,
-    )
-
-    kern_many, gradm = many_body_mc_grad_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        sigm,
-        lsm,
-    )
-
-    return kern2 + kern_many, np.hstack([grad2, gradm])
+    pass
 
 
 def two_plus_many_body_mc_force_en(
@@ -791,47 +531,7 @@ def two_plus_many_body_mc_force_en(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sigm = hyps[2]
-    lsm = hyps[3]
-
-    r_cut_2 = cutoffs[0]
-
-    two_term = (
-        two_body_mc_force_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            d1,
-            sig2,
-            ls2,
-            r_cut_2,
-            cutoff_func,
-        )
-        / 2
-    )
-
-    many_term = many_body_mc_force_en_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env1.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        sigm,
-        lsm,
-    )
-
-    return two_term + many_term
+    pass
 
 
 def two_plus_many_body_mc_en(
@@ -855,42 +555,7 @@ def two_plus_many_body_mc_en(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sigm = hyps[2]
-    lsm = hyps[3]
-
-    r_cut_2 = cutoffs[0]
-
-    two_term = (
-        two_body_mc_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            sig2,
-            ls2,
-            r_cut_2,
-            cutoff_func,
-        )
-        / 4
-    )
-
-    many_term = many_body_mc_en_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.ctype,
-        env2.ctype,
-        env1.unique_species,
-        env2.unique_species,
-        sigm,
-        lsm,
-    )
-
-    return two_term + many_term
+    pass
 
 
 # -----------------------------------------------------------------------------
@@ -923,73 +588,7 @@ def two_plus_three_plus_many_body_mc(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sig3 = hyps[2]
-    ls3 = hyps[3]
-    sigm = hyps[4]
-    lsm = hyps[5]
-
-    r_cut_2 = cutoffs[0]
-    r_cut_3 = cutoffs[1]
-
-    two_term = two_body_mc_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig2,
-        ls2,
-        r_cut_2,
-        cutoff_func,
-    )
-
-    three_term = three_body_mc_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        d1,
-        d2,
-        sig3,
-        ls3,
-        r_cut_3,
-        cutoff_func,
-    )
-
-    many_term = many_body_mc_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        sigm,
-        lsm,
-    )
-
-    return two_term + three_term + many_term
+    pass
 
 
 def two_plus_three_plus_many_body_mc_grad(
@@ -1017,73 +616,7 @@ def two_plus_three_plus_many_body_mc_grad(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sig3 = hyps[2]
-    ls3 = hyps[3]
-    sigm = hyps[4]
-    lsm = hyps[5]
-
-    r_cut_2 = cutoffs[0]
-    r_cut_3 = cutoffs[1]
-
-    kern2, grad2 = two_body_mc_grad_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig2,
-        ls2,
-        r_cut_2,
-        cutoff_func,
-    )
-
-    kern3, grad3 = three_body_mc_grad_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        d1,
-        d2,
-        sig3,
-        ls3,
-        r_cut_3,
-        cutoff_func,
-    )
-
-    kern_many, gradm = many_body_mc_grad_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        sigm,
-        lsm,
-    )
-
-    return kern2 + kern3 + kern_many, np.hstack([grad2, grad3, gradm])
+    pass
 
 
 def two_plus_three_plus_many_body_mc_force_en(
@@ -1110,74 +643,7 @@ def two_plus_three_plus_many_body_mc_force_en(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sig3 = hyps[2]
-    ls3 = hyps[3]
-    sigm = hyps[4]
-    lsm = hyps[5]
-
-    r_cut_2 = cutoffs[0]
-    r_cut_3 = cutoffs[1]
-    r_cut_m = cutoffs[2]
-
-    two_term = (
-        two_body_mc_force_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            d1,
-            sig2,
-            ls2,
-            r_cut_2,
-            cutoff_func,
-        )
-        / 2
-    )
-
-    three_term = (
-        three_body_mc_force_en_jit(
-            env1.bond_array_3,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_3,
-            env2.ctype,
-            env2.etypes,
-            env1.cross_bond_inds,
-            env2.cross_bond_inds,
-            env1.cross_bond_dists,
-            env2.cross_bond_dists,
-            env1.triplet_counts,
-            env2.triplet_counts,
-            d1,
-            sig3,
-            ls3,
-            r_cut_3,
-            cutoff_func,
-        )
-        / 3
-    )
-
-    many_term = many_body_mc_force_en_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env1.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        sigm,
-        lsm,
-    )
-
-    return two_term + three_term + many_term
+    pass
 
 
 def two_plus_three_plus_many_body_mc_en(
@@ -1201,68 +667,7 @@ def two_plus_three_plus_many_body_mc_en(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    sig2 = hyps[0]
-    ls2 = hyps[1]
-    sig3 = hyps[2]
-    ls3 = hyps[3]
-    sigm = hyps[4]
-    lsm = hyps[5]
-
-    r_cut_2 = cutoffs[0]
-    r_cut_3 = cutoffs[1]
-    r_cut_m = cutoffs[2]
-
-    two_term = (
-        two_body_mc_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            sig2,
-            ls2,
-            r_cut_2,
-            cutoff_func,
-        )
-        / 4
-    )
-
-    three_term = (
-        three_body_mc_en_jit(
-            env1.bond_array_3,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_3,
-            env2.ctype,
-            env2.etypes,
-            env1.cross_bond_inds,
-            env2.cross_bond_inds,
-            env1.cross_bond_dists,
-            env2.cross_bond_dists,
-            env1.triplet_counts,
-            env2.triplet_counts,
-            sig3,
-            ls3,
-            r_cut_3,
-            cutoff_func,
-        )
-        / 9
-    )
-
-    many_term = many_body_mc_en_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.ctype,
-        env2.ctype,
-        env1.unique_species,
-        env2.unique_species,
-        sigm,
-        lsm,
-    )
-
-    return two_term + three_term + many_term
+    pass
 
 
 # -----------------------------------------------------------------------------
@@ -1294,30 +699,7 @@ def three_body_mc(
     Return:
         float: Value of the 3-body kernel.
     """
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return three_body_mc_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        d1,
-        d2,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
+    pass
 
 
 def three_body_mc_grad(
@@ -1347,30 +729,7 @@ def three_body_mc_grad(
             Value of the 3-body kernel and its gradient with respect to the
             hyperparameters.
     """
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return three_body_mc_grad_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        d1,
-        d2,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
+    pass
 
 
 def three_body_mc_force_en(
@@ -1398,32 +757,7 @@ def three_body_mc_force_en(
     Return:
         float: Value of the 3-body force/energy kernel.
     """
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return (
-        three_body_mc_force_en_jit(
-            env1.bond_array_3,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_3,
-            env2.ctype,
-            env2.etypes,
-            env1.cross_bond_inds,
-            env2.cross_bond_inds,
-            env1.cross_bond_dists,
-            env2.cross_bond_dists,
-            env1.triplet_counts,
-            env2.triplet_counts,
-            d1,
-            sig,
-            ls,
-            r_cut,
-            cutoff_func,
-        )
-        / 3
-    )
+    pass
 
 
 def three_body_mc_en(
@@ -1446,216 +780,19 @@ def three_body_mc_en(
     Return:
         float: Value of the 3-body force/energy kernel.
     """
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return (
-        three_body_mc_en_jit(
-            env1.bond_array_3,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_3,
-            env2.ctype,
-            env2.etypes,
-            env1.cross_bond_inds,
-            env2.cross_bond_inds,
-            env1.cross_bond_dists,
-            env2.cross_bond_dists,
-            env1.triplet_counts,
-            env2.triplet_counts,
-            sig,
-            ls,
-            r_cut,
-            cutoff_func,
-        )
-        / 9
-    )
+    pass
 
 
-def three_body_se(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return three_body_se_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def three_body_sf(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return three_body_sf_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def three_body_ss(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return three_body_ss_jit(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def three_body_efs_energy(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-):
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return three_body_mc_simple.efs_energy(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def three_body_efs_force(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-):
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return three_body_mc_simple.efs_force(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def three_body_efs_self(
-    env1: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-):
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[1]
-
-    return three_body_mc_simple.efs_self(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env1.cross_bond_inds,
-        env1.cross_bond_dists,
-        env1.triplet_counts,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
 # -----------------------------------------------------------------------------
@@ -1687,24 +824,7 @@ def two_body_mc(
     Return:
         float: Value of the 2-body kernel.
     """
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return two_body_mc_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
+    pass
 
 
 def two_body_mc_grad(
@@ -1734,24 +854,7 @@ def two_body_mc_grad(
             Value of the 2-body kernel and its gradient with respect to the
             hyperparameters.
     """
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return two_body_mc_grad_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
+    pass
 
 
 def two_body_mc_force_en(
@@ -1779,26 +882,7 @@ def two_body_mc_force_en(
     Return:
         float: Value of the 2-body force/energy kernel.
     """
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return (
-        two_body_mc_force_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            d1,
-            sig,
-            ls,
-            r_cut,
-            cutoff_func,
-        )
-        / 2
-    )
+    pass
 
 
 def two_body_mc_en(
@@ -1821,171 +905,19 @@ def two_body_mc_en(
     Return:
         float: Value of the 2-body force/energy kernel.
     """
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return (
-        two_body_mc_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            sig,
-            ls,
-            r_cut,
-            cutoff_func,
-        )
-        / 4
-    )
+    pass
 
 
-def two_body_se(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return two_body_se_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def two_body_sf(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return two_body_sf_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def two_body_ss(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-) -> float:
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return two_body_ss_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def two_body_efs_energy(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-):
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return two_body_mc_simple.efs_energy(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def two_body_efs_force(
-    env1: AtomicEnvironment,
-    env2: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-):
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return two_body_mc_simple.efs_force(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        sig,
-        ls,
-        r_cut,
-        cutoff_func,
-    )
 
 
-def two_body_efs_self(
-    env1: AtomicEnvironment,
-    hyps: "ndarray",
-    cutoffs: "ndarray",
-    cutoff_func: Callable = cf.quadratic_cutoff,
-):
-
-    sig = hyps[0]
-    ls = hyps[1]
-    r_cut = cutoffs[0]
-
-    return two_body_mc_simple.efs_self(
-        env1.bond_array_2, env1.ctype, env1.etypes, sig, ls, r_cut, cutoff_func
-    )
 
 
 # -----------------------------------------------------------------------------
@@ -2017,24 +949,7 @@ def many_body_mc(
     Return:
         float: Value of the 3-body kernel.
     """
-    return many_body_mc_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        hyps[0],
-        hyps[1],
-    )
+    pass
 
 
 def many_body_mc_grad(
@@ -2049,24 +964,7 @@ def many_body_mc_grad(
     """gradient manybody-body multi-element kernel between two force
     components.
     """
-    return many_body_mc_grad_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        hyps[0],
-        hyps[1],
-    )
+    pass
 
 
 def many_body_mc_force_en(
@@ -2085,21 +983,7 @@ def many_body_mc_force_en(
     Return:
         float: Value of the many-body force/energy kernel.
     """
-    # divide by three to account for triple counting
-    return many_body_mc_force_en_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env1.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        hyps[0],
-        hyps[1],
-    )
+    pass
 
 
 def many_body_mc_en(
@@ -2122,16 +1006,7 @@ def many_body_mc_en(
     Return:
         float: Value of the 2-body force/energy kernel.
     """
-    return many_body_mc_en_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.ctype,
-        env2.ctype,
-        env1.unique_species,
-        env2.unique_species,
-        hyps[0],
-        hyps[1],
-    )
+    pass
 
 
 # -----------------------------------------------------------------------------
@@ -3156,96 +2031,7 @@ def three_body_se_jit(
         float:
             Value of the 3-body force/energy kernel.
     """
-    kern = np.zeros(6)
-
-    sig2 = sig * sig
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-
-    for m in range(bond_array_1.shape[0]):
-        ri1 = bond_array_1[m, 0]
-        ei1 = etypes1[m]
-
-        for n in range(triplets_1[m]):
-            ind1 = cross_bond_inds_1[m, m + n + 1]
-            ri2 = bond_array_1[ind1, 0]
-            ei2 = etypes1[ind1]
-
-            ri3 = cross_bond_dists_1[m, m + n + 1]
-            fi3, _ = cutoff_func(r_cut, ri3, 0)
-
-            for p in range(bond_array_2.shape[0]):
-                rj1 = bond_array_2[p, 0]
-                fj1, _ = cutoff_func(r_cut, rj1, 0)
-                ej1 = etypes2[p]
-
-                for q in range(triplets_2[p]):
-                    ind2 = cross_bond_inds_2[p, p + q + 1]
-                    rj2 = bond_array_2[ind2, 0]
-                    fj2, _ = cutoff_func(r_cut, rj2, 0)
-                    ej2 = etypes2[ind2]
-                    rj3 = cross_bond_dists_2[p, p + q + 1]
-                    fj3, _ = cutoff_func(r_cut, rj3, 0)
-                    fj = fj1 * fj2 * fj3
-
-                    r11 = ri1 - rj1
-                    r12 = ri1 - rj2
-                    r13 = ri1 - rj3
-                    r21 = ri2 - rj1
-                    r22 = ri2 - rj2
-                    r23 = ri2 - rj3
-                    r31 = ri3 - rj1
-                    r32 = ri3 - rj2
-                    r33 = ri3 - rj3
-
-                    stress_count = 0
-                    for d1 in range(3):
-                        ci1 = bond_array_1[m, d1 + 1]
-                        fi1, fdi1 = cutoff_func(r_cut, ri1, ci1)
-                        ci2 = bond_array_1[ind1, d1 + 1]
-                        fi2, fdi2 = cutoff_func(r_cut, ri2, ci2)
-                        fi = fi1 * fi2 * fi3
-                        fdi_p1 = fdi1 * fi2 * fi3
-                        fdi_p2 = fi1 * fdi2 * fi3
-                        fdi = fdi_p1 + fdi_p2
-
-                        for d2 in range(d1, 3):
-                            coord1 = bond_array_1[m, d2 + 1] * ri1
-                            coord2 = bond_array_1[ind1, d2 + 1] * ri2
-
-                            kern[stress_count] += three_body_se_perm(
-                                r11,
-                                r12,
-                                r13,
-                                r21,
-                                r22,
-                                r23,
-                                r31,
-                                r32,
-                                r33,
-                                c1,
-                                c2,
-                                ci1,
-                                ci2,
-                                ei1,
-                                ei2,
-                                ej1,
-                                ej2,
-                                fi,
-                                fj,
-                                fdi,
-                                ls1,
-                                ls2,
-                                sig2,
-                                coord1,
-                                coord2,
-                                fdi_p1,
-                                fdi_p2,
-                            )
-
-                            stress_count += 1
-
-    return kern / 6
+    pass
 
 
 @njit
@@ -3311,110 +2097,7 @@ def three_body_sf_jit(
     Return:
         float: Value of the 3-body kernel.
     """
-    kern = np.zeros((6, 3))
-
-    # pre-compute constants that appear in the inner loop
-    sig2 = sig * sig
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-    ls3 = ls2 * ls2
-
-    # first loop over the first 3-body environment
-    for m in range(bond_array_1.shape[0]):
-        ri1 = bond_array_1[m, 0]
-        ei1 = etypes1[m]
-
-        # second loop over the first 3-body environment
-        for n in range(triplets_1[m]):
-            ind1 = cross_bond_inds_1[m, m + n + 1]
-            ri2 = bond_array_1[ind1, 0]
-            ei2 = etypes1[ind1]
-
-            ri3 = cross_bond_dists_1[m, m + n + 1]
-            fi3, _ = cutoff_func(r_cut, ri3, 0)
-
-            # first loop over the second 3-body environment
-            for p in range(bond_array_2.shape[0]):
-                rj1 = bond_array_2[p, 0]
-                ej1 = etypes2[p]
-
-                # second loop over the second 3-body environment
-                for q in range(triplets_2[p]):
-                    ind2 = cross_bond_inds_2[p, p + 1 + q]
-                    rj2 = bond_array_2[ind2, 0]
-                    rj3 = cross_bond_dists_2[p, p + 1 + q]
-                    fj3, _ = cutoff_func(r_cut, rj3, 0)
-                    ej2 = etypes2[ind2]
-
-                    r11 = ri1 - rj1
-                    r12 = ri1 - rj2
-                    r13 = ri1 - rj3
-                    r21 = ri2 - rj1
-                    r22 = ri2 - rj2
-                    r23 = ri2 - rj3
-                    r31 = ri3 - rj1
-                    r32 = ri3 - rj2
-                    r33 = ri3 - rj3
-
-                    stress_count = 0
-                    for d1 in range(3):
-                        ci1 = bond_array_1[m, d1 + 1]
-                        fi1, fdi1 = cutoff_func(r_cut, ri1, ci1)
-                        ci2 = bond_array_1[ind1, d1 + 1]
-                        fi2, fdi2 = cutoff_func(r_cut, ri2, ci2)
-                        fi = fi1 * fi2 * fi3
-                        fdi_p1 = fdi1 * fi2 * fi3
-                        fdi_p2 = fi1 * fdi2 * fi3
-                        fdi = fdi_p1 + fdi_p2
-
-                        for d2 in range(d1, 3):
-                            coord1 = bond_array_1[m, d2 + 1] * ri1
-                            coord2 = bond_array_1[ind1, d2 + 1] * ri2
-
-                            for d3 in range(3):
-                                cj1 = bond_array_2[p, d3 + 1]
-                                fj1, fdj1 = cutoff_func(r_cut, rj1, cj1)
-                                cj2 = bond_array_2[ind2, d3 + 1]
-                                fj2, fdj2 = cutoff_func(r_cut, rj2, cj2)
-                                fj = fj1 * fj2 * fj3
-                                fdj = fdj1 * fj2 * fj3 + fj1 * fdj2 * fj3
-
-                                kern[stress_count, d3] += three_body_sf_perm(
-                                    r11,
-                                    r12,
-                                    r13,
-                                    r21,
-                                    r22,
-                                    r23,
-                                    r31,
-                                    r32,
-                                    r33,
-                                    c1,
-                                    c2,
-                                    ci1,
-                                    ci2,
-                                    cj1,
-                                    cj2,
-                                    ei1,
-                                    ei2,
-                                    ej1,
-                                    ej2,
-                                    fi,
-                                    fj,
-                                    fdi,
-                                    fdj,
-                                    ls1,
-                                    ls2,
-                                    ls3,
-                                    sig2,
-                                    coord1,
-                                    coord2,
-                                    fdi_p1,
-                                    fdi_p2,
-                                )
-                            stress_count += 1
-
-    return kern / 2
+    pass
 
 
 @njit
@@ -3480,124 +2163,7 @@ def three_body_ss_jit(
     Return:
         float: Value of the 3-body kernel.
     """
-    kern = np.zeros((6, 6))
-
-    # pre-compute constants that appear in the inner loop
-    sig2 = sig * sig
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-    ls3 = ls2 * ls2
-
-    # first loop over the first 3-body environment
-    for m in range(bond_array_1.shape[0]):
-        ri1 = bond_array_1[m, 0]
-        ei1 = etypes1[m]
-
-        # second loop over the first 3-body environment
-        for n in range(triplets_1[m]):
-            ind1 = cross_bond_inds_1[m, m + n + 1]
-            ri2 = bond_array_1[ind1, 0]
-            ei2 = etypes1[ind1]
-
-            ri3 = cross_bond_dists_1[m, m + n + 1]
-            fi3, _ = cutoff_func(r_cut, ri3, 0)
-
-            # first loop over the second 3-body environment
-            for p in range(bond_array_2.shape[0]):
-                rj1 = bond_array_2[p, 0]
-                ej1 = etypes2[p]
-
-                # second loop over the second 3-body environment
-                for q in range(triplets_2[p]):
-                    ind2 = cross_bond_inds_2[p, p + 1 + q]
-                    rj2 = bond_array_2[ind2, 0]
-                    rj3 = cross_bond_dists_2[p, p + 1 + q]
-                    fj3, _ = cutoff_func(r_cut, rj3, 0)
-                    ej2 = etypes2[ind2]
-
-                    r11 = ri1 - rj1
-                    r12 = ri1 - rj2
-                    r13 = ri1 - rj3
-                    r21 = ri2 - rj1
-                    r22 = ri2 - rj2
-                    r23 = ri2 - rj3
-                    r31 = ri3 - rj1
-                    r32 = ri3 - rj2
-                    r33 = ri3 - rj3
-
-                    stress_count_1 = 0
-                    for d1 in range(3):
-                        ci1 = bond_array_1[m, d1 + 1]
-                        fi1, fdi1 = cutoff_func(r_cut, ri1, ci1)
-                        ci2 = bond_array_1[ind1, d1 + 1]
-                        fi2, fdi2 = cutoff_func(r_cut, ri2, ci2)
-                        fi = fi1 * fi2 * fi3
-                        fdi_p1 = fdi1 * fi2 * fi3
-                        fdi_p2 = fi1 * fdi2 * fi3
-                        fdi = fdi_p1 + fdi_p2
-
-                        for d2 in range(d1, 3):
-                            coord1 = bond_array_1[m, d2 + 1] * ri1
-                            coord2 = bond_array_1[ind1, d2 + 1] * ri2
-
-                            stress_count_2 = 0
-                            for d3 in range(3):
-                                cj1 = bond_array_2[p, d3 + 1]
-                                fj1, fdj1 = cutoff_func(r_cut, rj1, cj1)
-                                cj2 = bond_array_2[ind2, d3 + 1]
-                                fj2, fdj2 = cutoff_func(r_cut, rj2, cj2)
-                                fj = fj1 * fj2 * fj3
-                                fdj_p1 = fdj1 * fj2 * fj3
-                                fdj_p2 = fj1 * fdj2 * fj3
-                                fdj = fdj_p1 + fdj_p2
-
-                                for d4 in range(d3, 3):
-                                    coord3 = bond_array_2[p, d4 + 1] * rj1
-                                    coord4 = bond_array_2[ind2, d4 + 1] * rj2
-
-                                    kern[
-                                        stress_count_1, stress_count_2
-                                    ] += three_body_ss_perm(
-                                        r11,
-                                        r12,
-                                        r13,
-                                        r21,
-                                        r22,
-                                        r23,
-                                        r31,
-                                        r32,
-                                        r33,
-                                        c1,
-                                        c2,
-                                        ci1,
-                                        ci2,
-                                        cj1,
-                                        cj2,
-                                        ei1,
-                                        ei2,
-                                        ej1,
-                                        ej2,
-                                        fi,
-                                        fj,
-                                        fdi,
-                                        fdj,
-                                        ls1,
-                                        ls2,
-                                        ls3,
-                                        sig2,
-                                        coord1,
-                                        coord2,
-                                        coord3,
-                                        coord4,
-                                        fdi_p1,
-                                        fdi_p2,
-                                        fdj_p1,
-                                        fdj_p2,
-                                    )
-                                    stress_count_2 += 1
-                            stress_count_1 += 1
-
-    return kern / 4
+    pass
 
 
 # -----------------------------------------------------------------------------
@@ -3894,36 +2460,7 @@ def two_body_mc_stress_en_jit(
         float:
             Value of the 2-body partial-stress/energy kernel.
     """
-
-    kern = 0
-
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-    sig2 = sig * sig
-
-    for m in range(bond_array_1.shape[0]):
-        ri = bond_array_1[m, 0]
-        ci = bond_array_1[m, d1]
-        coordinate = bond_array_1[m, d2] * ri
-
-        fi, fdi = cutoff_func(r_cut, ri, ci)
-        e1 = etypes1[m]
-
-        for n in range(bond_array_2.shape[0]):
-            e2 = etypes2[n]
-
-            # check if bonds agree
-            if (c1 == c2 and e1 == e2) or (c1 == e2 and c2 == e1):
-                rj = bond_array_2[n, 0]
-                fj, _ = cutoff_func(r_cut, rj, 0)
-
-                r11 = ri - rj
-                B = r11 * ci
-                D = r11 * r11
-                force_kern = force_energy_helper(B, D, fi, fj, fdi, ls1, ls2, sig2) / 2
-                kern -= force_kern * coordinate / 2
-
-    return kern
+    pass
 
 
 @njit
@@ -3969,41 +2506,7 @@ def two_body_mc_stress_force_jit(
     Return:
         float: Value of the 2-body kernel.
     """
-    kern = 0
-
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-    ls3 = ls2 * ls2
-    sig2 = sig * sig
-
-    for m in range(bond_array_1.shape[0]):
-        ri = bond_array_1[m, 0]
-        ci = bond_array_1[m, d1]
-        coordinate = bond_array_1[m, d2] * ri
-        fi, fdi = cutoff_func(r_cut, ri, ci)
-        e1 = etypes1[m]
-
-        for n in range(bond_array_2.shape[0]):
-            e2 = etypes2[n]
-
-            # check if bonds agree
-            if (c1 == c2 and e1 == e2) or (c1 == e2 and c2 == e1):
-                rj = bond_array_2[n, 0]
-                cj = bond_array_2[n, d3]
-                fj, fdj = cutoff_func(r_cut, rj, cj)
-                r11 = ri - rj
-
-                A = ci * cj
-                B = r11 * ci
-                C = r11 * cj
-                D = r11 * r11
-
-                force_kern = force_helper(
-                    A, B, C, D, fi, fj, fdi, fdj, ls1, ls2, ls3, sig2
-                )
-                kern -= force_kern * coordinate / 2
-
-    return kern
+    pass
 
 
 @njit
@@ -4053,42 +2556,7 @@ def two_body_mc_stress_stress_jit(
     Return:
         float: Value of the 2-body kernel.
     """
-    kern = 0
-
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-    ls3 = ls2 * ls2
-    sig2 = sig * sig
-
-    for m in range(bond_array_1.shape[0]):
-        ri = bond_array_1[m, 0]
-        ci = bond_array_1[m, d1]
-        coordinate_1 = bond_array_1[m, d2] * ri
-        fi, fdi = cutoff_func(r_cut, ri, ci)
-        e1 = etypes1[m]
-
-        for n in range(bond_array_2.shape[0]):
-            e2 = etypes2[n]
-
-            # check if bonds agree
-            if (c1 == c2 and e1 == e2) or (c1 == e2 and c2 == e1):
-                rj = bond_array_2[n, 0]
-                cj = bond_array_2[n, d3]
-                coordinate_2 = bond_array_2[n, d4] * rj
-                fj, fdj = cutoff_func(r_cut, rj, cj)
-                r11 = ri - rj
-
-                A = ci * cj
-                B = r11 * ci
-                C = r11 * cj
-                D = r11 * r11
-
-                force_kern = force_helper(
-                    A, B, C, D, fi, fj, fdi, fdj, ls1, ls2, ls3, sig2
-                )
-                kern += force_kern * coordinate_1 * coordinate_2 / 4
-
-    return kern
+    pass
 
 
 @njit
@@ -4140,148 +2608,10 @@ def two_body_mc_en_jit(
     return kern
 
 
-@njit
-def two_body_se_jit(
-    bond_array_1, c1, etypes1, bond_array_2, c2, etypes2, sig, ls, r_cut, cutoff_func
-):
-
-    kern = np.zeros(6)
-
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-    sig2 = sig * sig
-
-    for m in range(bond_array_1.shape[0]):
-        ri = bond_array_1[m, 0]
-        e1 = etypes1[m]
-
-        for n in range(bond_array_2.shape[0]):
-            e2 = etypes2[n]
-
-            # Check if the species agree.
-            if (c1 == c2 and e1 == e2) or (c1 == e2 and c2 == e1):
-                rj = bond_array_2[n, 0]
-                fj, _ = cutoff_func(r_cut, rj, 0)
-                r11 = ri - rj
-                D = r11 * r11
-
-                # Compute the force kernel.
-                stress_count = 0
-                for d1 in range(3):
-                    ci = bond_array_1[m, d1 + 1]
-                    B = r11 * ci
-                    fi, fdi = cutoff_func(r_cut, ri, ci)
-                    force_kern = force_energy_helper(B, D, fi, fj, fdi, ls1, ls2, sig2)
-
-                    # Compute the stress kernel from the force kernel.
-                    for d2 in range(d1, 3):
-                        coordinate = bond_array_1[m, d2 + 1] * ri
-                        kern[stress_count] -= force_kern * coordinate
-                        stress_count += 1
-
-    return kern / 4
 
 
-@njit
-def two_body_sf_jit(
-    bond_array_1, c1, etypes1, bond_array_2, c2, etypes2, sig, ls, r_cut, cutoff_func
-):
-
-    kernel_matrix = np.zeros((6, 3))
-
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-    ls3 = ls2 * ls2
-    sig2 = sig * sig
-
-    for m in range(bond_array_1.shape[0]):
-        ri = bond_array_1[m, 0]
-        e1 = etypes1[m]
-
-        for n in range(bond_array_2.shape[0]):
-            e2 = etypes2[n]
-
-            # check if bonds agree
-            if (c1 == c2 and e1 == e2) or (c1 == e2 and c2 == e1):
-                rj = bond_array_2[n, 0]
-                r11 = ri - rj
-
-                stress_count = 0
-                for d1 in range(3):
-                    ci = bond_array_1[m, d1 + 1]
-                    fi, fdi = cutoff_func(r_cut, ri, ci)
-                    for d2 in range(d1, 3):
-                        coordinate = bond_array_1[m, d2 + 1] * ri
-                        for d3 in range(3):
-                            cj = bond_array_2[n, d3 + 1]
-                            fj, fdj = cutoff_func(r_cut, rj, cj)
-
-                            A = ci * cj
-                            B = r11 * ci
-                            C = r11 * cj
-                            D = r11 * r11
-
-                            force_kern = force_helper(
-                                A, B, C, D, fi, fj, fdi, fdj, ls1, ls2, ls3, sig2
-                            )
-                            kernel_matrix[stress_count, d3] -= force_kern * coordinate
-
-                        stress_count += 1
-
-    return kernel_matrix / 2
 
 
-@njit
-def two_body_ss_jit(
-    bond_array_1, c1, etypes1, bond_array_2, c2, etypes2, sig, ls, r_cut, cutoff_func
-):
-
-    kernel_matrix = np.zeros((6, 6))
-
-    ls1 = 1 / (2 * ls * ls)
-    ls2 = 1 / (ls * ls)
-    ls3 = ls2 * ls2
-    sig2 = sig * sig
-
-    for m in range(bond_array_1.shape[0]):
-        ri = bond_array_1[m, 0]
-        e1 = etypes1[m]
-
-        for n in range(bond_array_2.shape[0]):
-            e2 = etypes2[n]
-
-            # check if bonds agree
-            if (c1 == c2 and e1 == e2) or (c1 == e2 and c2 == e1):
-                rj = bond_array_2[n, 0]
-                r11 = ri - rj
-                D = r11 * r11
-
-                s1 = 0
-                for d1 in range(3):
-                    ci = bond_array_1[m, d1 + 1]
-                    B = r11 * ci
-                    fi, fdi = cutoff_func(r_cut, ri, ci)
-                    for d2 in range(d1, 3):
-                        coordinate_1 = bond_array_1[m, d2 + 1] * ri
-                        s2 = 0
-                        for d3 in range(3):
-                            cj = bond_array_2[n, d3 + 1]
-                            A = ci * cj
-                            C = r11 * cj
-                            fj, fdj = cutoff_func(r_cut, rj, cj)
-                            for d4 in range(d3, 3):
-                                coordinate_2 = bond_array_2[n, d4 + 1] * rj
-                                force_kern = force_helper(
-                                    A, B, C, D, fi, fj, fdi, fdj, ls1, ls2, ls3, sig2
-                                )
-                                kernel_matrix[s1, s2] += (
-                                    force_kern * coordinate_1 * coordinate_2
-                                )
-
-                                s2 += 1
-                        s1 += 1
-
-    return kernel_matrix / 4
 
 
 # -----------------------------------------------------------------------------
@@ -4342,75 +2672,7 @@ def many_body_mc_jit(
     Return:
         float: Value of the many-body kernel.
     """
-
-    kern = 0
-
-    useful_species = np.array(
-        list(set(species1).intersection(set(species2))), dtype=np.int8
-    )
-
-    # loop over all possible species
-    for s in useful_species:
-
-        # Calculate many-body descriptor values for central atoms 1 and 2
-        s1 = np.where(species1 == s)[0][0]
-        s2 = np.where(species2 == s)[0][0]
-        q1 = q_array_1[s1]
-        q2 = q_array_2[s2]
-
-        # compute kernel between central atoms only if central atoms are of
-        # the same species
-        if c1 == c2:
-            k12 = k_sq_exp_double_dev(q1, q2, sig, ls)
-        else:
-            k12 = 0
-
-        # initialize arrays of many body descriptors and gradients for the
-        # neighbour atoms in the two configurations
-        # Loop over neighbours i of 1st configuration
-        for i in range(q_neigh_array_1.shape[0]):
-            qis = q1i_grads = qi1_grads = ki2s = 0
-
-            if etypes1[i] == s:
-                # derivative of pairwise component of many body descriptor q1i
-                q1i_grads = q_neigh_grads_1[i, d1 - 1]
-
-            if c1 == s:
-                # derivative of pairwise component of many body descriptor qi1
-                qi1_grads = q_neigh_grads_1[i, d1 - 1]
-
-            # Calculate many-body descriptor value for i
-            qis = q_neigh_array_1[i, s1]
-
-            if c2 == etypes1[i]:
-                ki2s = k_sq_exp_double_dev(qis, q2, sig, ls)
-
-            # Loop over neighbours j of 2
-            for j in range(q_neigh_array_2.shape[0]):
-                qjs = qj2_grads = q2j_grads = k1js = 0
-
-                if etypes2[j] == s:
-                    q2j_grads = q_neigh_grads_2[j, d2 - 1]
-
-                if c2 == s:
-                    qj2_grads = q_neigh_grads_2[j, d2 - 1]
-
-                # Calculate many-body descriptor value for j
-                qjs = q_neigh_array_2[j, s2]
-
-                if c1 == etypes2[j]:
-                    k1js = k_sq_exp_double_dev(q1, qjs, sig, ls)
-
-                if etypes1[i] == etypes2[j]:
-                    kij = k_sq_exp_double_dev(qis, qjs, sig, ls)
-                else:
-                    kij = 0
-
-                kern += q1i_grads * q2j_grads * k12
-                kern += qi1_grads * q2j_grads * ki2s
-                kern += q1i_grads * qj2_grads * k1js
-                kern += qi1_grads * qj2_grads * kij
-    return kern
+    pass
 
 
 @njit
@@ -4468,91 +2730,7 @@ def many_body_mc_grad_jit(
     Return:
         array: Value of the many-body kernel and its gradient w.r.t. sig and ls
     """
-
-    kern = 0.0
-    sig_derv = 0.0
-    ls_derv = 0.0
-
-    useful_species = np.array(
-        list(set(species1).intersection(set(species2))), dtype=np.int8
-    )
-
-    for s in useful_species:
-        s1 = np.where(species1 == s)[0][0]
-        s2 = np.where(species2 == s)[0][0]
-        q1 = q_array_1[s1]
-        q2 = q_array_2[s2]
-
-        if c1 == c2:
-            k12 = k_sq_exp_double_dev(q1, q2, sig, ls)
-            q12diffsq = (q1 - q2) ** 2  # * (q1 - q2)
-            dk12 = mb_grad_helper_ls_(q12diffsq, sig, ls)
-        else:
-            k12 = 0
-            dk12 = 0
-
-        # Compute  ki2s, qi1_grads, and qis
-        for i in range(q_neigh_array_1.shape[0]):
-            qis = q1i_grads = qi1_grads = ki2s = dki2s = 0
-            if etypes1[i] == s:
-                q1i_grads = q_neigh_grads_1[i, d1 - 1]
-
-            if c1 == s:
-                qi1_grads = q_neigh_grads_1[i, d1 - 1]
-
-            # Calculate many-body descriptor value for i
-            qis = q_neigh_array_1[i, s1]
-
-            if c2 == etypes1[i]:
-                ki2s = k_sq_exp_double_dev(qis, q2, sig, ls)
-                qi2diffsq = (qis - q2) * (qis - q2)
-                dki2s = mb_grad_helper_ls_(qi2diffsq, sig, ls)
-
-            # Loop over neighbours j of 2
-            for j in range(q_neigh_array_2.shape[0]):
-                qjs = qj2_grads = q2j_grads = k1js = dk1js = 0
-
-                if etypes2[j] == s:
-                    q2j_grads = q_neigh_grads_2[j, d2 - 1]
-
-                if c2 == s:
-                    qj2_grads = q_neigh_grads_2[j, d2 - 1]
-
-                # Calculate many-body descriptor value for j
-                qjs = q_neigh_array_2[j, s2]
-
-                if c1 == etypes2[j]:
-                    k1js = k_sq_exp_double_dev(q1, qjs, sig, ls)
-                    q1jdiffsq = (q1 - qjs) * (q1 - qjs)
-                    dk1js = mb_grad_helper_ls_(q1jdiffsq, sig, ls)
-
-                if etypes1[i] == etypes2[j]:
-                    kij = k_sq_exp_double_dev(qis, qjs, sig, ls)
-                    qijdiffsq = (qis - qjs) * (qis - qjs)
-                    dkij = mb_grad_helper_ls_(qijdiffsq, sig, ls)
-                else:
-                    kij = 0
-                    dkij = 0
-
-                kern_term = q1i_grads * q2j_grads * k12
-                kern_term += qi1_grads * q2j_grads * ki2s
-                kern_term += q1i_grads * qj2_grads * k1js
-                kern_term += qi1_grads * qj2_grads * kij
-
-                sig_term = 2.0 / sig * kern_term
-
-                ls_term = q1i_grads * q2j_grads * dk12
-                ls_term += qi1_grads * q2j_grads * dki2s
-                ls_term += q1i_grads * qj2_grads * dk1js
-                ls_term += qi1_grads * qj2_grads * dkij
-
-                kern += kern_term
-                sig_derv += sig_term
-                ls_derv += ls_term
-
-    grad = np.array([sig_derv, ls_derv])
-
-    return kern, grad
+    pass
 
 
 @njit
@@ -4586,43 +2764,7 @@ def many_body_mc_force_en_jit(
     Return:
         float: Value of the many-body kernel.
     """
-
-    kern = 0
-
-    useful_species = np.array(
-        list(set(species1).intersection(set(species2))), dtype=np.int8
-    )
-
-    for s in useful_species:
-        s1 = np.where(species1 == s)[0][0]
-        s2 = np.where(species2 == s)[0][0]
-        q1 = q_array_1[s1]
-        q2 = q_array_2[s2]
-
-        if c1 == c2:
-            k12 = k_sq_exp_dev(q1, q2, sig, ls)
-        else:
-            k12 = 0
-
-        # Loop over neighbours i of 1
-        for i in range(q_neigh_array_1.shape[0]):
-            qi1_grads = q1i_grads = 0
-            ki2s = 0
-
-            if etypes1[i] == s:
-                q1i_grads = q_neigh_grads_1[i, d1 - 1]
-
-            if c1 == s:
-                qi1_grads = q_neigh_grads_1[i, d1 - 1]
-
-            if c2 == etypes1[i]:
-                # Calculate many-body descriptor value for i
-                qis = q_neigh_array_1[i, s1]
-                ki2s = k_sq_exp_dev(qis, q2, sig, ls)
-
-            kern += -(q1i_grads * k12 + qi1_grads * ki2s)
-
-    return kern
+    pass
 
 
 # @njit
@@ -4649,18 +2791,7 @@ def many_body_mc_en_jit(q_array_1, q_array_2, c1, c2, species1, species2, sig, l
     Return:
         float: Value of the many-body kernel.
     """
-    useful_species = np.array(
-        list(set(species1).intersection(set(species2))), dtype=np.int8
-    )
-    kern = 0
-
-    if c1 == c2:
-        for s in useful_species:
-            q1 = q_array_1[np.where(species1 == s)[0][0]]
-            q2 = q_array_2[np.where(species2 == s)[0][0]]
-            q1q2diff = q1 - q2
-            kern += sig * sig * exp(-q1q2diff * q1q2diff / (2 * ls * ls))
-    return kern
+    pass
 
 
 _str_to_kernel = {

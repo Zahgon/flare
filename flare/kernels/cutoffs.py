@@ -18,7 +18,7 @@ def hard_cutoff(r_cut: float, ri: float, ci: float):
     Returns:
         (float, float): Cutoff value and its derivative.
     """
-    return 1, 0
+    pass
 
 
 @njit
@@ -77,12 +77,7 @@ def cubic_cutoff(r_cut: float, ri: float, ci: float):
     Returns:
         (float, float): Cutoff value and its derivative.
     """
-
-    rdiff = r_cut - ri
-    fi = rdiff * rdiff * rdiff
-    fdi = 3 * rdiff * rdiff * ci
-
-    return fi, fdi
+    pass
 
 
 @njit
@@ -101,12 +96,4 @@ def cosine_cutoff(r_cut: float, ri: float, ci: float, d: float = 1):
     Returns:
         (float, float): Cutoff value and its derivative.
     """
-
-    if ri > r_cut - d:
-        fi = (1 / 2) * (cos(pi * (ri - r_cut + d) / d) + 1)
-        fdi = (pi / (2 * d)) * sin(pi * (r_cut - ri) / d) * ci
-    else:
-        fi = 1
-        fdi = 0
-
-    return fi, fdi
+    pass

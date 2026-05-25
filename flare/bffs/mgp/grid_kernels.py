@@ -86,30 +86,12 @@ def grid_kernel_env(
 
 def en_en(bodies, grid_dim, kern_exp, fi, fj, *args):
     """energy map + energy block"""
-    fifj = fi @ fj.T  # (n_triplets, n_grids)
-    kern = np.sum(kern_exp * fifj, axis=0) / bodies**2  # (n_grids,)
-    return kern
+    pass
 
 
 def en_force(bodies, grid_dim, kern_exp, fi, fj, fdi, fdj, rij_list, coord_list, ls):
     """energy map + force block"""
-    fifj = fi @ fj.T  # (n_triplets, n_grids)
-    ls2 = 1 / (ls * ls)
-    n_trplt, n_grids = kern_exp.shape
-    kern = np.zeros((3, n_grids), dtype=np.float64)
-    for d in range(3):
-        B = 0
-        fdij = fdi[:, [d]] @ fj.T
-        for r in range(grid_dim):
-            rij = rij_list[r]
-            # column-wise multiplication
-            # coord_list[:, [r]].shape = (n_triplets, 1)
-            B += rij * coord_list[:, [3 * r + d]]  # (n_triplets, n_grids)
-
-        kern[d, :] = (
-            -np.sum(kern_exp * (B * ls2 * fifj + fdij), axis=0) / bodies
-        )  # (n_grids,)
-    return kern
+    pass
 
 
 def self_kernel(

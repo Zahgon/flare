@@ -391,71 +391,7 @@ class SingleMapXbody:
             e: end index of the training data parition
             kernel_info: return value of the get_3b_kernel
         """
-
-        _, cutoffs, hyps, hyps_mask = kernel_info
-
-        r_cut = cutoffs[self.kernel_name]
-
-        n_grids = np.prod(self.grid_num)
-
-        if np.any(np.array(self.bounds[1]) <= 0.0):
-            if force_block:
-                return np.zeros((n_grids, (e - s) * 3))
-            else:
-                return np.zeros((n_grids, e - s))
-
-        grids = self.construct_grids()
-        coords = np.zeros(
-            (grids.shape[0], self.grid_dim * 3), dtype=np.float64
-        )  # padding 0
-        coords[:, 0] = np.ones_like(coords[:, 0])
-
-        fj, fdj = self.grid_cutoff(
-            grids, r_cut, coords, derivative=True, cutoff_func=cf.quadratic_cutoff
-        )
-        fdj = fdj[:, [0]]
-
-        if force_block:
-            training_data = _global_training_data[name]
-            kern_type = f"energy_force"
-        else:
-            training_data = _global_training_structures[name]
-            kern_type = f"energy_energy"
-
-        k_v = []
-        chunk_size = 32**3
-        if n_grids > chunk_size:
-            n_chunk = ceil(n_grids / chunk_size)
-        else:
-            n_chunk = 1
-
-        for m_index in range(s, e):
-            data = training_data[m_index]
-            kern_vec = []
-            for g in range(n_chunk):
-                gs = chunk_size * g
-                ge = np.min((chunk_size * (g + 1), n_grids))
-                grid_chunk = grids[gs:ge, :]
-                fj_chunk = fj[gs:ge, :]
-                fdj_chunk = fdj[gs:ge, :]
-                kv_chunk = self.get_grid_kernel(
-                    kern_type,
-                    data,
-                    kernel_info,
-                    grid_chunk,
-                    fj_chunk,
-                    fdj_chunk,
-                )
-                kern_vec.append(kv_chunk)
-            kern_vec = np.hstack(kern_vec)
-            k_v.append(kern_vec)
-
-        if len(k_v) > 0:
-            k_v = np.vstack(k_v).T
-        else:
-            k_v = np.zeros((n_grids, 0))
-
-        return k_v
+        pass
 
     def _gengrid_var_simple(self, kernel_info):
         """

@@ -87,15 +87,7 @@ class Output:
         :param suffix: the suffix of the file to be opened
         :param verbose: the verbose level for the logger
         """
-
-        if filetype not in self.logger:
-            set_logger(
-                self.basename + filetype,
-                stream=False,
-                fileout_name=self.basename + suffix,
-                verbose=verbose,
-            )
-            self.logger += [filetype]
+        pass
 
     def write_to_log(self, logstring: str, name: str = "log", flush: bool = False):
         """
@@ -105,11 +97,7 @@ class Output:
         :param name: the key name of the file to logger named 'log'
         :param flush: whether it should be flushed
         """
-        logger = logging.getLogger(self.basename + name)
-        logger.info(logstring)
-
-        if flush or self.always_flush:
-            logger.handlers[0].flush()
+        pass
 
     def write_header(
         self,

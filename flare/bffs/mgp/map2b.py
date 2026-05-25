@@ -32,15 +32,7 @@ class Map2body(MapXbody):
         """
         build a bond structure, used in grid generating
         """
-
-        # 2 body (2 atoms (1 bond) config)
-        self.spc = []
-        self.num_lmp_maps = 0
-        for spc1_ind, spc1 in enumerate(species_list):
-            for spc2 in species_list[spc1_ind:]:
-                species = [spc1, spc2]
-                self.spc.append(sorted(species))
-                self.num_lmp_maps += 1
+        pass
 
     def get_arrays(self, atom_env):
         return get_bonds(atom_env.ctype, atom_env.etypes, atom_env.bond_array_2)
@@ -96,24 +88,6 @@ class SingleMap2body(SingleMapXbody):
     def grid_cutoff(self, bonds, r_cut, coords, derivative, cutoff_func):
         return bonds_cutoff(bonds, r_cut, coords, derivative, cutoff_func)
 
-    def get_grid_kernel(self, kern_type, data, kernel_info, *grid_arrays):
-        c2 = self.species[0]
-        etypes2 = np.array(self.species[1:])
-
-        _, cutoffs, hyps, hyps_mask = kernel_info
-        hyps, r_cut = get_hyps_for_kern(hyps, cutoffs, hyps_mask, c2, etypes2)
-        return grid_kernel(
-            data,
-            self.bodies,
-            kern_type,
-            get_bonds_for_kern,
-            bonds_cutoff,
-            c2,
-            etypes2,
-            hyps,
-            r_cut,
-            *grid_arrays,
-        )
 
     def get_self_kernel(self, kernel_info, *grid_arrays):
         c2 = self.species[0]
@@ -212,22 +186,5 @@ def get_permutations(c1, etypes1, c2, etypes2):
     return [[0]]
 
 
-def get_bonds_for_kern(env, c2, etypes2):
-    return get_bonds_for_kern_jit(env.bond_array_2, env.ctype, env.etypes, c2, etypes2)
 
 
-@njit
-def get_bonds_for_kern_jit(bond_array_1, c1, etypes1, c2, etypes2):
-
-    e2 = etypes2[0]
-
-    bond_list = []
-    for m in range(bond_array_1.shape[0]):
-        ri = bond_array_1[m, 0]
-        ci = bond_array_1[m, 1:]
-        e1 = etypes1[m]
-
-        if (c1 == c2 and e1 == e2) or (c1 == e2 and c2 == e1):
-            bond_list.append([ri, ci[0], ci[1], ci[2]])
-
-    return bond_list

@@ -31,18 +31,6 @@ class PCASplines:
             spline_u = CubicSpline(l_bounds, u_bounds, orders)
             self.models.append(spline_u)
 
-    def build_cubic(self, y, u_bounds, l_bounds, orders):
-        dim_0 = 1
-        for d in range(len(y.shape) - 1):
-            dim_0 *= y.shape[d]
-        dim_1 = y.shape[-1]
-
-        var_matr = np.reshape(y, (dim_0, dim_1))
-        models = []
-        for r in range(self.svd_rank):
-            spline_u = CubicSpline(l_bounds, u_bounds, orders, var_matr[:, r])
-            models.append(spline_u)
-        return models
 
     def set_values(self, y):
         dim_0 = 1
@@ -128,44 +116,12 @@ class CubicSpline:
         :param values: (optional) container for inplace computation.
         :return values: (array-like) list of point where the spline is evaluated.
         """
-
-        if not np.all(np.isfinite(points)):
-            raise Exception("Spline interpolator evaluated at non-finite points.")
-
-        if not with_derivatives:
-            if points.ndim == 1:
-                # evaluate only on one point
-                points = np.array([points])
-            N, d = points.shape
-            assert d == self.d
-            if values is None:
-                values = np.empty(N, dtype=self.dtype)
-            vec_eval_cubic_spline(
-                self.a, self.b, self.orders, self.__coeffs__, points, values
-            )
-            return values
-        else:
-            N, d = points.shape
-            assert d == self.d
-            values, dvalues = vec_eval_cubic_splines_G(
-                self.a,
-                self.b,
-                self.orders,
-                self.__coeffs__,
-                points,
-                values,
-                dvalues=None,
-            )
-
-            return values, dvalues
+        pass
 
     @property
     def grid(self):
         """Cartesian enumeration of all nodes."""
-
-        if self.__grid__ is None:
-            self.__grid__ = mlinspace(self.a, self.b, self.orders)
-        return self.__grid__
+        pass
 
     def __call__(self, s, with_derivatives=False):
         """Interpolate the spline at one or many points"""
@@ -198,56 +154,6 @@ def vec_eval_cubic_spline(a, b, orders, coefs, points, values=None):
     :return value: Interpolated values. values[i] contains spline evaluated at point points[i,:].
     :type   value: array of size N
     """
-
-    a = numpy.array(a, dtype=float)
-    b = numpy.array(b, dtype=float)
-    orders = numpy.array(orders, dtype=int)
-
-    d = a.shape[0]
-
-    if values is None:
-        N = points.shape[0]
-        values = numpy.empty(N)
-
-    if d == 1:
-        vec_eval_cubic_spline_1(a, b, orders, coefs, points, values)
-    elif d == 2:
-        vec_eval_cubic_spline_2(a, b, orders, coefs, points, values)
-    elif d == 3:
-        vec_eval_cubic_spline_3(a, b, orders, coefs, points, values)
-    elif d == 4:
-        vec_eval_cubic_spline_4(a, b, orders, coefs, points, values)
-
-    return values
+    pass
 
 
-def vec_eval_cubic_splines_G(a, b, orders, mcoefs, points, values=None, dvalues=None):
-
-    a = numpy.array(a, dtype=float)
-    b = numpy.array(b, dtype=float)
-    orders = numpy.array(orders, dtype=int)
-
-    d = a.shape[0]
-    N = points.shape[0]
-    # n_sp = mcoefs.shape[-1]
-    n_sp = 1
-
-    if values is None:
-        values = numpy.empty((N, n_sp))
-
-    if dvalues is None:
-        dvalues = numpy.empty((N, d, n_sp))
-
-    if d == 1:
-        vec_eval_cubic_splines_G_1(a, b, orders, mcoefs, points, values, dvalues)
-
-    elif d == 2:
-        vec_eval_cubic_splines_G_2(a, b, orders, mcoefs, points, values, dvalues)
-
-    elif d == 3:
-        vec_eval_cubic_splines_G_3(a, b, orders, mcoefs, points, values, dvalues)
-
-    elif d == 4:
-        vec_eval_cubic_splines_G_4(a, b, orders, mcoefs, points, values, dvalues)
-
-    return [values, dvalues]

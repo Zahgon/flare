@@ -97,36 +97,7 @@ class RobustBayesianCommitteeMachine(GaussianProcess):
         to get their own training data and GP parameters.
         :return:
         """
-
-        self.training_data = []
-        self.training_labels = []  # Forces acting on central atoms
-        self.training_labels_np = []  # np.empty(0, )
-        self.n_envs_prev = []  # len(self.training_data)
-
-        # Attributes to accomodate energy labels:
-        # self.training_structures = []  # Environments of each structure
-        self.energy_labels = []  # Energies of training structures
-        self.energy_labels_np = []
-        self.all_labels = []
-
-        # Parameters set during training
-        self.ky_mat = []
-        self.force_block = []
-        self.energy_block = []
-        self.force_energy_block = []
-        self.l_mat = []
-        self.alpha = []
-        self.ky_mat_inv = []
-        self.likelihood = []
-
-        if self.n_experts < 1:
-            logger = logging.getLogger(self.logger_name)
-            logger.warning("Number of experts is not positive.Setting to 1.")
-            self.n_experts = 1
-        for i in range(self.n_experts):
-            self.add_container()
-
-        self.current_expert = 0
+        pass
 
     @staticmethod
     def from_gp(
@@ -140,33 +111,7 @@ class RobustBayesianCommitteeMachine(GaussianProcess):
         Create an RBCM from a previously existing Gaussian Process with training data.
         Useful for faster hyperparameter optimization!
         """
-
-        rbcm = RobustBayesianCommitteeMachine(
-            n_experts=1,
-            ndata_per_expert=ndata_per_expert,
-            prior_variance=prior_variance,
-            per_expert_parallel=per_expert_parallel,
-            kernels=gp.kernels,
-            hyps=gp.hyps,
-            cutoffs=gp.cutoffs,
-            hyps_mask=gp.hyps_mask,
-            hyp_labels=gp.hyp_labels,
-            opt_algorithm=gp.opt_algorithm,
-            maxiter=gp.maxiter,
-            parallel=gp.parallel,
-            per_atom_par=gp.per_atom_par,
-            n_sample=gp.n_sample,
-            output=gp.output,
-            name=gp.name + "_rbcm",
-        )
-
-        for env in gp.training_data:
-            rbcm.add_one_env(env, force=env.force, train=False)
-
-        if post_train:
-            rbcm.train()
-
-        return rbcm
+        pass
 
     def check_instantiation(self):
         """
@@ -769,11 +714,7 @@ class RobustBayesianCommitteeMachine(GaussianProcess):
 
     def unsync_experts_data(self, expert_id: int):
         """Reset global variables."""
-        if len(self.training_data) > expert_id:
-            _global_training_data.pop(f"{self.name}_{expert_id}", None)
-            _global_training_labels.pop(f"{self.name}_{expert_id}", None)
-            # _global_training_structures.pop(f"{self.name}_{expert_id}",None)
-            _global_energy_labels.pop(f"{self.name}_{expert_id}", None)
+        pass
 
     def sync_experts_data(self, expert_id: int):
         """Reset global variables."""
@@ -843,102 +784,11 @@ class RobustBayesianCommitteeMachine(GaussianProcess):
 
     def redistribute_training_data(self, figure_name="default"):
         """redistribute data"""
-
-        joint_data = []
-        joint_structures = []
-        joint_labels = []
-        for i in range(self.n_experts):
-            joint_data += self.training_data[i]
-            joint_labels += self.training_labels[i]
-            self.unsync_experts_data(i)
-
-        self.n_experts = 1
-        self.reset_container()
-
-        _global_training_data[f"{self.name}_join"] = joint_data
-        _global_training_structures[f"{self.name}_join"] = joint_structures
-
-        kmat = kernel_distance_mat(
-            self.hyps,
-            self.name + "_join",
-            self.energy_kernel,
-            self.cutoffs,
-            self.hyps_mask,
-            self.n_cpus,
-            self.n_sample,
-        )
-        for i in range(kmat.shape[0]):
-            norm = np.sqrt(kmat[i, i])
-            kmat[i, :] /= norm
-            kmat[:, i] /= norm
-        kmat = np.max(kmat) - kmat
-        print(np.min(kmat), np.max(kmat))
-
-        plot_mat(kmat, f"{figure_name}_unsorted_dmat.png")
-        # np.save(f"{figure_name}_unsorted_dmat.npy", kmat)
-
-        iu1 = np.triu_indices(kmat.shape[0], 1)
-        upper_triang = kmat[iu1]
-        Z = linkage(upper_triang, method="average")
-        K = fcluster(Z, t=0.5, criterion="distance")
-
-        ncluster = int(np.max(K))
-        new_indices = []
-        sizes = []
-        for i in range(ncluster):
-            index = np.where(K == (i + 1))[0]
-            new_indices += [index]
-            sizes += [len(index)]
-        new_indices = np.hstack(new_indices)
-
-        plot_mat(sort_matrix(kmat, new_indices), f"{figure_name}_sorted_dmat.png")
-        # np.save(f"{figure_name}_sorted_dmat.npy", kmat)
-
-        for i in new_indices:
-            self.add_one_env(
-                joint_data[i], joint_labels[i], train=False, expert_id=None
-            )
-
-        del _global_training_data[f"{self.name}_join"]
-        del _global_training_structures[f"{self.name}_join"]
-        del joint_data
-        del joint_structures
-        del joint_labels
-
-        self.set_L_alpha()
-
-        return kmat
+        pass
 
     def compute_join_dist_mat(self, list_expert_id):
         """Reset global variables."""
-        joint_data = []
-        joint_structures = []
-        for i in list_expert_id:
-            joint_data += self.training_data[i]
-            # joint_structures += self.training_structures[expert_id]
-        _global_training_data[f"{self.name}_join"] = joint_data
-        _global_training_structures[f"{self.name}_join"] = joint_labels
-        kmat = kernel_distance_mat(
-            self.hyps,
-            self.name + "_join",
-            self.energy_kernel,
-            self.cutoffs,
-            self.hyps_mask,
-            self.n_cpus,
-            self.n_sample,
-        )
-        for i in range(kmat.shape[0]):
-            norm = np.sqrt(kmat[i, i])
-            kmat[i, :] /= norm
-            kmat[:, i] /= norm
-        print(np.min(kmat), np.max(kmat))
-        kmat = np.max(kmat) - kmat
-
-        del _global_training_data[f"{self.name}_join"]
-        del _global_training_structures[f"{self.name}_join"]
-        del joint_data
-        del joint_structures
-        return kmat
+        pass
 
     @property
     def training_statistics(self) -> dict:
@@ -947,25 +797,7 @@ class RobustBayesianCommitteeMachine(GaussianProcess):
         Useful for quickly summarizing info about the RBCM.
         :return:
         """
-
-        data = {}
-
-        # Count all of the present species in the atomic env. data
-        present_species = []
-        data["N"] = 0
-        for i in range(self.n_experts):
-            data["N"] += self.n_envs_prev[i]
-            data[f"N_{i}"] = self.n_envs_prev[i]
-            for env, _ in zip(self.training_data[i], self.training_labels[i]):
-                present_species.append(
-                    chemical_symbols[env.structure.numbers[env.atom]]
-                )
-
-        # Summarize the relevant information
-        data["species"] = list(set(present_species))
-        data["envs_by_species"] = dict(Counter(present_species))
-
-        return data
+        pass
 
     def write_model(self, name: str, format: str = "pickle"):
         """
@@ -1005,20 +837,7 @@ class RobustBayesianCommitteeMachine(GaussianProcess):
                                                     - Michael Gove
         :return:
         """
-
-        gp_model = GaussianProcess(**self.__dict__)
-        gp_model.training_data = []
-        gp_model.training_labels = []
-        gp_model.name = "rbcm_derived_gp"
-        for i in range(self.n_experts):
-            gp_model.training_data += self.training_data[i]
-            gp_model.training_labels += self.training_labels[i]
-            gp_model.training_labels_np = np.hstack(gp_model.training_labels)
-            gp_model.all_labels = np.hstack(
-                (gp_model.training_labels_np, gp_model.energy_labels_np)
-            )
-        gp_model.sync_data()
-        return gp_model
+        pass
 
     @staticmethod
     def from_file(filename: str, format: str = ""):
@@ -1087,174 +906,9 @@ class RobustBayesianCommitteeMachine(GaussianProcess):
         return thestr
 
 
-def rbcm_get_neg_like_grad(
-    hyps,
-    n_experts,
-    name,
-    kernel_grad,
-    logger_name,
-    cutoffs,
-    hyps_mask,
-    n_cpus,
-    n_sample,
-    per_expert_parallel,
-):
-
-    neg_like = 0
-    neg_like_grad = None
-
-    logger = logging.getLogger(logger_name)
-    time0 = time.time()
-    if per_expert_parallel and n_cpus > 1:
-
-        with mp.Pool(processes=n_cpus) as pool:
-
-            results = []
-            for i in range(n_experts):
-                results.append(
-                    pool.apply_async(
-                        get_neg_like_grad,
-                        (
-                            hyps,
-                            f"{name}_{i}",
-                            kernel_grad,
-                            logger_name,
-                            cutoffs,
-                            hyps_mask,
-                            1,
-                            n_sample,
-                        ),
-                    )
-                )
-            for i in range(n_experts):
-                chunk = results[i].get()
-                neg_like_, neg_like_grad_ = chunk
-                neg_like += neg_like_
-                if neg_like_grad is None:
-                    neg_like_grad = neg_like_grad_
-                else:
-                    neg_like_grad += neg_like_grad_
-            pool.close()
-            pool.join()
-    else:
-        for i in range(n_experts):
-            neg_like_, neg_like_grad_ = get_neg_like_grad(
-                hyps,
-                f"{name}_{i}",
-                kernel_grad,
-                logger_name,
-                cutoffs,
-                hyps_mask,
-                n_cpus,
-                n_sample,
-            )
-            neg_like += neg_like_
-            if neg_like_grad is None:
-                neg_like_grad = neg_like_grad_
-            else:
-                neg_like_grad += neg_like_grad_
-
-    logger.info("")
-    logger.info(f"Hyperparameters: {list(hyps)}")
-    logger.info(f"Total Likelihood: {-neg_like}")
-    logger.info(f"Total Likelihood Gradient: {list(neg_like_grad)}")
-    logger.info(f"One step {time.time()-time0}")
-
-    ohyps, label = Parameters.get_hyps(hyps_mask, hyps, constraint=False, label=True)
-    if label:
-        logger.info(f"oHyp_array: {list(ohyps)}")
-        for i, l in enumerate(label):
-            logger.info(f"oHyp {l}: {ohyps[i]}")
-
-    return neg_like, neg_like_grad
 
 
-def rbcm_get_neg_like(
-    hyps,
-    n_experts,
-    name,
-    force_kernel,
-    logger_name,
-    cutoffs,
-    hyps_mask,
-    n_cpus,
-    n_sample,
-    per_expert_parallel,
-):
-
-    neg_like = 0
-    neg_like_grad = None
-
-    logger = logging.getLogger(logger_name)
-    time0 = time.time()
-    if per_expert_parallel and n_cpus > 1:
-
-        with mp.Pool(processes=n_cpus) as pool:
-
-            results = []
-            for i in range(n_experts):
-                results.append(
-                    pool.apply_async(
-                        get_neg_like,
-                        (
-                            hyps,
-                            f"{name}_{i}",
-                            force_kernel,
-                            logger_name,
-                            cutoffs,
-                            hyps_mask,
-                            1,
-                            n_sample,
-                        ),
-                    )
-                )
-            for i in range(n_experts):
-                chunk = results[i].get()
-                neg_like_ = chunk
-                neg_like += neg_like_
-            pool.close()
-            pool.join()
-    else:
-        for i in range(n_experts):
-            neg_like_ = get_neg_like(
-                hyps,
-                f"{name}_{i}",
-                force_kernel,
-                logger_name,
-                cutoffs,
-                hyps_mask,
-                n_cpus,
-                n_sample,
-            )
-            neg_like += neg_like_
-
-    logger.info("")
-    logger.info(f"Hyperparameters: {list(hyps)}")
-    logger.info(f"Total Likelihood: {-neg_like}")
-    logger.info(f"One step {time.time()-time0}")
-
-    ohyps, label = Parameters.get_hyps(hyps_mask, hyps, constraint=False, label=True)
-    if label:
-        logger.info(f"oHyp_array: {list(ohyps)}")
-        for i, l in enumerate(label):
-            logger.info(f"oHyp {l}: {ohyps[i]}")
-
-    return neg_like
 
 
-def sort_matrix(matrix, new_order):
-    n_obs = matrix.shape[0]
-    new_mat = np.zeros_like(matrix)
-    for i in range(n_obs):
-        for j in range(n_obs):
-            new_mat[i, j] = matrix[new_order[i], new_order[j]]
-    return new_mat
 
 
-def plot_mat(distance_mat, filename):
-    fig = plt.figure()
-    plt.imshow(distance_mat)
-    plt.title("distance matrix (1-normalized(<en|en>)")
-    plt.tight_layout()
-    fig.savefig(filename)
-    plt.close()

@@ -199,79 +199,7 @@ def two_three_many_body_mc(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-
-    two_term = two_body_mc_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig2,
-        ls2,
-        cutoff_2b,
-        cutoff_func,
-        nspec,
-        spec_mask,
-        bond_mask,
-    )
-
-    if ncut3b == 0:
-        tbmcj = three_body_mc_jit
-    else:
-        tbmcj = three_body_mc_sepcut_jit
-
-    three_term = tbmcj(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        d1,
-        d2,
-        sig3,
-        ls3,
-        cutoff_3b,
-        cutoff_func,
-        nspec,
-        spec_mask,
-        triplet_mask,
-        cut3b_mask,
-    )
-
-    mbmcj = many_body_mc_sepcut_jit
-    many_term = mbmcj(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        sigm,
-        lsm,
-        nspec,
-        spec_mask,
-        mb_mask,
-    )
-
-    return two_term + three_term + many_term
+    pass
 
 
 def two_three_many_body_mc_grad(
@@ -334,82 +262,7 @@ def two_three_many_body_mc_grad(
             Value of the 2+3+manybody kernel and its gradient
             with respect to the hyperparameters.
     """
-
-    kern2, grad2 = two_body_mc_grad_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig2,
-        ls2,
-        cutoff_2b,
-        cutoff_func,
-        nspec,
-        spec_mask,
-        nbond,
-        bond_mask,
-    )
-
-    if ncut3b == 0:
-        tbmcj = three_body_mc_grad_jit
-    else:
-        tbmcj = three_body_mc_grad_sepcut_jit
-
-    kern3, grad3 = tbmcj(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        d1,
-        d2,
-        sig3,
-        ls3,
-        cutoff_3b,
-        cutoff_func,
-        nspec,
-        spec_mask,
-        ntriplet,
-        triplet_mask,
-        cut3b_mask,
-    )
-
-    mbmcj = many_body_mc_grad_sepcut_jit
-    kern_many, gradm = mbmcj(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        sigm,
-        lsm,
-        nspec,
-        spec_mask,
-        nmb,
-        mb_mask,
-    )
-
-    return kern2 + kern3 + kern_many, np.hstack([grad2, grad3, gradm])
+    pass
 
 
 def two_three_many_mc_force_en(
@@ -469,79 +322,7 @@ def two_three_many_mc_force_en(
     Return:
         float: Value of the 2+3+many-body force/energy kernel.
     """
-
-    two_term = (
-        two_body_mc_force_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            d1,
-            sig2,
-            ls2,
-            cutoff_2b,
-            cutoff_func,
-            nspec,
-            spec_mask,
-            bond_mask,
-        )
-        / 2
-    )
-
-    if ncut3b == 0:
-        tbmcj = three_body_mc_force_en_jit
-    else:
-        tbmcj = three_body_mc_force_en_sepcut_jit
-
-    three_term = (
-        tbmcj(
-            env1.bond_array_3,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_3,
-            env2.ctype,
-            env2.etypes,
-            env1.cross_bond_inds,
-            env2.cross_bond_inds,
-            env1.cross_bond_dists,
-            env2.cross_bond_dists,
-            env1.triplet_counts,
-            env2.triplet_counts,
-            d1,
-            sig3,
-            ls3,
-            cutoff_3b,
-            cutoff_func,
-            nspec,
-            spec_mask,
-            triplet_mask,
-            cut3b_mask,
-        )
-        / 3
-    )
-
-    mbmcj = many_body_mc_force_en_sepcut_jit
-    many_term = mbmcj(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env1.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        sigm,
-        lsm,
-        nspec,
-        spec_mask,
-        mb_mask,
-    )
-
-    return two_term + three_term + many_term
+    pass
 
 
 def two_three_many_mc_en(
@@ -599,73 +380,7 @@ def two_three_many_mc_en(
     Return:
         float: Value of the 2+3+many-body energy/energy kernel.
     """
-
-    two_term = (
-        two_body_mc_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            sig2,
-            ls2,
-            cutoff_2b,
-            cutoff_func,
-            nspec,
-            spec_mask,
-            bond_mask,
-        )
-        / 4
-    )
-
-    if ncut3b == 0:
-        tbmcj = three_body_mc_en_jit
-    else:
-        tbmcj = three_body_mc_en_sepcut_jit
-
-    three_term = (
-        tbmcj(
-            env1.bond_array_3,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_3,
-            env2.ctype,
-            env2.etypes,
-            env1.cross_bond_inds,
-            env2.cross_bond_inds,
-            env1.cross_bond_dists,
-            env2.cross_bond_dists,
-            env1.triplet_counts,
-            env2.triplet_counts,
-            sig3,
-            ls3,
-            cutoff_3b,
-            cutoff_func,
-            nspec,
-            spec_mask,
-            triplet_mask,
-            cut3b_mask,
-        )
-        / 9.0
-    )
-
-    mbmcj = many_body_mc_en_sepcut_jit
-    many_term = mbmcj(
-        env1.q_array,
-        env2.q_array,
-        env1.ctype,
-        env2.ctype,
-        env1.unique_species,
-        env2.unique_species,
-        sigm,
-        lsm,
-        nspec,
-        spec_mask,
-        mb_mask,
-    )
-
-    return two_term + three_term + many_term
+    pass
 
 
 # -----------------------------------------------------------------------------
@@ -1159,36 +874,7 @@ def three_body_mc(
     Return:
         float: Value of the 2+3-body force/force kernel.
     """
-
-    if ncut3b == 0:
-        tbmcj = three_body_mc_jit
-    else:
-        tbmcj = three_body_mc_sepcut_jit
-
-    return tbmcj(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        d1,
-        d2,
-        sig3,
-        ls3,
-        cutoff_3b,
-        cutoff_func,
-        nspec,
-        spec_mask,
-        triplet_mask,
-        cut3b_mask,
-    )
+    pass
 
 
 def three_body_mc_grad(
@@ -1246,37 +932,7 @@ def three_body_mc_grad(
             Value of the 2+3+manybody kernel and its gradient
             with respect to the hyperparameters.
     """
-
-    if ncut3b == 0:
-        tbmcj = three_body_mc_grad_jit
-    else:
-        tbmcj = three_body_mc_grad_sepcut_jit
-
-    return tbmcj(
-        env1.bond_array_3,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_3,
-        env2.ctype,
-        env2.etypes,
-        env1.cross_bond_inds,
-        env2.cross_bond_inds,
-        env1.cross_bond_dists,
-        env2.cross_bond_dists,
-        env1.triplet_counts,
-        env2.triplet_counts,
-        d1,
-        d2,
-        sig3,
-        ls3,
-        cutoff_3b,
-        cutoff_func,
-        nspec,
-        spec_mask,
-        ntriplet,
-        triplet_mask,
-        cut3b_mask,
-    )
+    pass
 
 
 def three_body_mc_force_en(
@@ -1330,38 +986,7 @@ def three_body_mc_force_en(
     Return:
         float: Value of the 2+3-body force/energy kernel.
     """
-
-    if ncut3b == 0:
-        tbmcj = three_body_mc_force_en_jit
-    else:
-        tbmcj = three_body_mc_force_en_sepcut_jit
-
-    return (
-        tbmcj(
-            env1.bond_array_3,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_3,
-            env2.ctype,
-            env2.etypes,
-            env1.cross_bond_inds,
-            env2.cross_bond_inds,
-            env1.cross_bond_dists,
-            env2.cross_bond_dists,
-            env1.triplet_counts,
-            env2.triplet_counts,
-            d1,
-            sig3,
-            ls3,
-            cutoff_3b,
-            cutoff_func,
-            nspec,
-            spec_mask,
-            triplet_mask,
-            cut3b_mask,
-        )
-        / 3
-    )
+    pass
 
 
 def three_body_mc_en(
@@ -1414,37 +1039,7 @@ def three_body_mc_en(
     Return:
         float: Value of the 2+3-body energy/energy kernel.
     """
-
-    if ncut3b == 0:
-        tbmcj = three_body_mc_en_jit
-    else:
-        tbmcj = three_body_mc_en_sepcut_jit
-
-    return (
-        tbmcj(
-            env1.bond_array_3,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_3,
-            env2.ctype,
-            env2.etypes,
-            env1.cross_bond_inds,
-            env2.cross_bond_inds,
-            env1.cross_bond_dists,
-            env2.cross_bond_dists,
-            env1.triplet_counts,
-            env2.triplet_counts,
-            sig3,
-            ls3,
-            cutoff_3b,
-            cutoff_func,
-            nspec,
-            spec_mask,
-            triplet_mask,
-            cut3b_mask,
-        )
-        / 9
-    )
+    pass
 
 
 # -----------------------------------------------------------------------------
@@ -1504,24 +1099,7 @@ def two_body_mc(
     Return:
         float: Value of the 2-body force/force kernel.
     """
-
-    return two_body_mc_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig2,
-        ls2,
-        cutoff_2b,
-        cutoff_func,
-        nspec,
-        spec_mask,
-        bond_mask,
-    )
+    pass
 
 
 def two_body_mc_grad(
@@ -1579,25 +1157,7 @@ def two_body_mc_grad(
             Value of the 2-body kernel and its gradient
             with respect to the hyperparameters.
     """
-
-    return two_body_mc_grad_jit(
-        env1.bond_array_2,
-        env1.ctype,
-        env1.etypes,
-        env2.bond_array_2,
-        env2.ctype,
-        env2.etypes,
-        d1,
-        d2,
-        sig2,
-        ls2,
-        cutoff_2b,
-        cutoff_func,
-        nspec,
-        spec_mask,
-        nbond,
-        bond_mask,
-    )
+    pass
 
 
 def two_body_mc_force_en(
@@ -1651,26 +1211,7 @@ def two_body_mc_force_en(
     Return:
         float: Value of the 2-body force/energy kernel.
     """
-
-    return (
-        two_body_mc_force_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            d1,
-            sig2,
-            ls2,
-            cutoff_2b,
-            cutoff_func,
-            nspec,
-            spec_mask,
-            bond_mask,
-        )
-        / 2
-    )
+    pass
 
 
 def two_body_mc_en(
@@ -1723,25 +1264,7 @@ def two_body_mc_en(
     Return:
         float: Value of the 2-body energy/energy kernel.
     """
-
-    return (
-        two_body_mc_en_jit(
-            env1.bond_array_2,
-            env1.ctype,
-            env1.etypes,
-            env2.bond_array_2,
-            env2.ctype,
-            env2.etypes,
-            sig2,
-            ls2,
-            cutoff_2b,
-            cutoff_func,
-            nspec,
-            spec_mask,
-            bond_mask,
-        )
-        / 4
-    )
+    pass
 
 
 # -----------------------------------------------------------------------------
@@ -2934,27 +2457,7 @@ def many_body_mc(
     Return:
         float: Value of the 2+3+many-body kernel.
     """
-    return many_body_mc_sepcut_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        sigm,
-        lsm,
-        nspec,
-        spec_mask,
-        mb_mask,
-    )
+    pass
 
 
 def many_body_mc_grad(
@@ -3017,29 +2520,7 @@ def many_body_mc_grad(
             Value of the 2+3+manybody kernel and its gradient
             with respect to the hyperparameters.
     """
-
-    return many_body_mc_grad_sepcut_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env2.q_neigh_array,
-        env1.q_neigh_grads,
-        env2.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env2.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        d2,
-        sigm,
-        lsm,
-        nspec,
-        spec_mask,
-        nmb,
-        mb_mask,
-    )
+    pass
 
 
 def many_body_mc_force_en(
@@ -3080,24 +2561,7 @@ def many_body_mc_force_en(
     Return:
         float: Value of the many-body force/energy kernel.
     """
-
-    return many_body_mc_force_en_sepcut_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.q_neigh_array,
-        env1.q_neigh_grads,
-        env1.ctype,
-        env2.ctype,
-        env1.etypes_mb,
-        env1.unique_species,
-        env2.unique_species,
-        d1,
-        sigm,
-        lsm,
-        nspec,
-        spec_mask,
-        mb_mask,
-    )
+    pass
 
 
 def many_body_mc_en(
@@ -3137,20 +2601,7 @@ def many_body_mc_en(
     Return:
         float: Value of the 2-body force/energy kernel.
     """
-
-    return many_body_mc_en_sepcut_jit(
-        env1.q_array,
-        env2.q_array,
-        env1.ctype,
-        env2.ctype,
-        env1.unique_species,
-        env2.unique_species,
-        sigm,
-        lsm,
-        nspec,
-        spec_mask,
-        mb_mask,
-    )
+    pass
 
 
 _str_to_kernel = {

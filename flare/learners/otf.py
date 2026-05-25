@@ -458,14 +458,6 @@ class OTF:
             self.write_gp()
             self.checkpoint()
 
-    def get_structure_from_input(self, prev_pos_init):
-        if prev_pos_init is None:
-            self.atoms.prev_positions = np.copy(self.atoms.positions)
-        else:
-            assert len(self.atoms.positions) == len(
-                self.atoms.prev_positions
-            ), "Previous positions and positions are not same length"
-            self.atoms.prev_positions = prev_pos_init
 
     def initialize_train(self):
         # call dft and update positions

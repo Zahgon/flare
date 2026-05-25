@@ -232,15 +232,7 @@ class GaussianProcess:
 
         self.check_instantiation()
 
-    @property
-    def force_noise(self):
-        return Parameters.get_noise(self.hyps_mask, self.hyps, constraint=False)
 
-    @property
-    def hyps_and_labels(self):
-        return Parameters.get_hyps(
-            self.hyps_mask, self.hyps, constraint=False, label=True
-        )
 
     def check_instantiation(self):
         """
@@ -296,39 +288,6 @@ class GaussianProcess:
 
         self.bounds = deepcopy(self.hyps_mask.get("bounds", None))
 
-    def update_kernel(
-        self,
-        kernels: List[str],
-        component: str = "mc",
-        hyps=None,
-        cutoffs: dict = None,
-        hyps_mask: dict = None,
-    ):
-        kernel, grad, ek, efk, _, _, _ = str_to_kernel_set(
-            kernels, component, hyps_mask
-        )
-        self.kernel = kernel
-        self.kernel_grad = grad
-        self.energy_force_kernel = efk
-        self.energy_kernel = ek
-        self.kernels = kernel_str_to_array(kernel.__name__)
-
-        if hyps_mask is not None:
-            self.hyps_mask = hyps_mask
-        # Cutoffs argument will override hyps mask's cutoffs key, if present
-        if isinstance(hyps_mask, dict) and cutoffs is None:
-            cutoffs = hyps_mask.get("cutoffs", None)
-
-        if cutoffs is not None:
-            if self.cutoffs != cutoffs:
-                self.adjust_cutoffs(cutoffs, train=False, new_hyps_mask=hyps_mask)
-            self.cutoffs = cutoffs
-
-        if isinstance(hyps_mask, dict) and hyps is None:
-            hyps = hyps_mask.get("hyps", None)
-
-        if hyps is not None:
-            self.hyps = hyps
 
     def update_db(
         self,
@@ -1072,41 +1031,7 @@ class GaussianProcess:
         :param new_cutoffs:
         :return:
         """
-
-        if new_hyps_mask is not None:
-            hm = new_hyps_mask
-            self.hyps_mask = new_hyps_mask
-        else:
-            hm = self.hyps_mask
-        if new_cutoffs is None:
-            try:
-                new_cutoffs = hm["cutoffs"]
-            except KeyError:
-                raise KeyError(
-                    "New cutoffs not found in the hyps_mask"
-                    "dictionary via call to 'cutoffs' key."
-                )
-
-        # update environment
-        nenv = len(self.training_data)
-        for i in range(nenv):
-            self.training_data[i].cutoffs = new_cutoffs
-            self.training_data[i].cutoffs_mask = hm
-            self.training_data[i].setup_mask(hm)
-            self.training_data[i].compute_env()
-
-        # Ensure that training data and labels are still consistent
-        self.sync_data()
-
-        self.cutoffs = new_cutoffs
-
-        if reset_L_alpha:
-            del self.l_mat
-            del self.ky_mat
-            self.set_L_alpha()
-
-        if train:
-            self.train()
+        pass
 
     def remove_force_data(
         self, indexes: Union[int, List[int]], update_matrices: bool = True
@@ -1131,40 +1056,7 @@ class GaussianProcess:
             applications.
         :return:
         """
-
-        # Listify input even if one integer
-        if isinstance(indexes, int):
-            indexes = [indexes]
-
-        if max(indexes) > len(self.training_data):
-            raise ValueError("Index out of range of data")
-
-        if len(indexes) == 0:
-            return [], []
-
-        # Get in reverse order so that modifying higher indexes doesn't affect
-        # lower indexes
-        indexes.sort(reverse=True)
-        removed_data = []
-        removed_labels = []
-        for i in indexes:
-            removed_data.append(self.training_data.pop(i))
-            removed_labels.append(self.training_labels.pop(i))
-
-        self.training_labels_np = np.hstack(self.training_labels)
-        self.all_labels = np.concatenate(
-            (self.training_labels_np, self.energy_labels_np)
-        )
-        self.sync_data()
-
-        if update_matrices:
-            self.set_L_alpha()
-
-        # Put removed data in order of lowest to highest index
-        removed_data.reverse()
-        removed_labels.reverse()
-
-        return removed_data, removed_labels
+        pass
 
     def write_model(
         self, name: str, format: str = None, split_matrix_size_cutoff: int = 5000
@@ -1292,21 +1184,7 @@ class GaussianProcess:
         Useful for quickly summarizing info about the GP.
         :return:
         """
-
-        data = dict()
-
-        data["N"] = len(self.training_data)
-
-        # Count all of the present species in the atomic env. data
-        present_species = []
-        for env, _ in zip(self.training_data, self.training_labels):
-            present_species.append(chemical_symbols[env.structure.numbers[env.atom]])
-
-        # Summarize the relevant information
-        data["species"] = list(set(present_species))
-        data["envs_by_species"] = dict(Counter(present_species))
-
-        return data
+        pass
 
     @property
     def par(self):
@@ -1314,7 +1192,7 @@ class GaussianProcess:
         Backwards compability attribute
         :return:
         """
-        return self.parallel
+        pass
 
     def __deepcopy__(self, memo):
         # this way can also deepcopy the training data in _global_training dicts

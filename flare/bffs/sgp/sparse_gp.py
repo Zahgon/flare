@@ -74,29 +74,11 @@ class SGP_Wrapper:
             )
             self.sgp_var_flag = None
 
-    @property
-    def training_data(self):
-        return self.sparse_gp.training_structures
 
-    @property
-    def hyps(self):
-        return self.sparse_gp.hyperparameters
 
-    @property
-    def hyps_and_labels(self):
-        return self.hyps, self.hyp_labels
 
-    @property
-    def likelihood(self):
-        return self.sparse_gp.log_marginal_likelihood
 
-    @property
-    def likelihood_gradient(self):
-        return self.sparse_gp.likelihood_gradient
 
-    @property
-    def force_noise(self):
-        return self.sparse_gp.force_noise
 
     def __str__(self):
         gp_str = ""
@@ -563,34 +545,13 @@ class SGP_Wrapper:
 def compute_negative_likelihood(hyperparameters, sparse_gp, print_vals=False):
     """Compute the negative log likelihood and gradient with respect to the
     hyperparameters."""
-
-    assert len(hyperparameters) == len(sparse_gp.hyperparameters)
-
-    sparse_gp.set_hyperparameters(hyperparameters)
-    sparse_gp.compute_likelihood()
-    negative_likelihood = -sparse_gp.log_marginal_likelihood
-
-    if print_vals:
-        print_hyps(hyperparameters, negative_likelihood)
-
-    return negative_likelihood
+    pass
 
 
 def compute_negative_likelihood_grad(hyperparameters, sparse_gp, print_vals=False):
     """Compute the negative log likelihood and gradient with respect to the
     hyperparameters."""
-
-    assert len(hyperparameters) == len(sparse_gp.hyperparameters)
-
-    negative_likelihood = -sparse_gp.compute_likelihood_gradient(hyperparameters)
-    negative_likelihood_gradient = -sparse_gp.likelihood_gradient
-
-    if print_vals:
-        print_hyps_and_grad(
-            hyperparameters, negative_likelihood_gradient, negative_likelihood
-        )
-
-    return negative_likelihood, negative_likelihood_gradient
+    pass
 
 
 def compute_negative_likelihood_grad_stable(
@@ -598,37 +559,11 @@ def compute_negative_likelihood_grad_stable(
 ):
     """Compute the negative log likelihood and gradient with respect to the
     hyperparameters."""
-
-    assert len(hyperparameters) == len(sparse_gp.hyperparameters)
-
-    sparse_gp.set_hyperparameters(hyperparameters)
-
-    negative_likelihood = -sparse_gp.compute_likelihood_gradient_stable(precomputed)
-    negative_likelihood_gradient = -sparse_gp.likelihood_gradient
-
-    print_hyps_and_grad(
-        hyperparameters, negative_likelihood_gradient, negative_likelihood
-    )
-
-    return negative_likelihood, negative_likelihood_gradient
+    pass
 
 
-def print_hyps(hyperparameters, neglike):
-    print("Hyperparameters:")
-    print(hyperparameters)
-    print("Likelihood:")
-    print(-neglike)
-    print("\n")
 
 
-def print_hyps_and_grad(hyperparameters, neglike_grad, neglike):
-    print("Hyperparameters:")
-    print(hyperparameters)
-    print("Likelihood gradient:")
-    print(-neglike_grad)
-    print("Likelihood:")
-    print(-neglike)
-    print("\n")
 
 
 def optimize_hyperparameters(

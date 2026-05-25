@@ -17,7 +17,7 @@ def queue_wrapper(result_queue, wid, func, args):
     """
     wrapper function for multiprocessing queue
     """
-    result_queue.put((wid, func(*args)))
+    pass
 
 
 def partition_matrix(n_sample, size, n_cpus):
